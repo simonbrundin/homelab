@@ -57,6 +57,15 @@ spec:
               memory: 256Mi
             limits:
               memory: 512Mi
+          # En tom /config ska migrera databasen vid forsta starten. Utan
+          # startupProbe dödar liveness processen mitt i migreringen, vilket
+          # kan lamna radarr.db trasig.
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
           livenessProbe:
             httpGet:
               path: /ping
