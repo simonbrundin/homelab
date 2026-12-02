@@ -21,6 +21,10 @@ spec:
         app.kubernetes.io/name: jellyfin
         app.kubernetes.io/instance: jellyfin
     spec:
+      # Jellyfin har inget eget servernamn i 10.9 - det satts fran poddens
+      # hostname. Utan detta blir servern "jellyfin-<replicaset-hash>-<suffix>"
+      # och far nytt namn vid varje omdeploy.
+      hostname: jellyfin
       containers:
         - name: jellyfin
           image: jellyfin/jellyfin:10.9.11
