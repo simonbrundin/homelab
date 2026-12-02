@@ -9,6 +9,7 @@ resources:
   - config-pvc.yaml
   - qbittorrent.yaml
   - sabnzbd.yaml
+  - nzbnoob-caps-shim.yaml
   - prowlarr.yaml
   - sonarr.yaml
   - radarr.yaml
