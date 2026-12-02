@@ -8,6 +8,7 @@ resources:
   - pvc.yaml
   - config-pvc.yaml
   - qbittorrent.yaml
+  - sabnzbd.yaml
   - prowlarr.yaml
   - sonarr.yaml
   - radarr.yaml
