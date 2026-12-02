@@ -41,6 +41,15 @@ spec:
               memory: 256Mi
             limits:
               memory: 2Gi
+          # Forsta starten migrerar jellyfin.db, vilket tar minuter pa en tom
+          # volym. Utan startupProbe hinner liveness doda processen mitt i
+          # migreringen och tjansten kommer aldrig upp.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
           livenessProbe:
             httpGet:
               path: /health
