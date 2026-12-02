@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: jellyfin
-  namespace: jellyfin
+  namespace: arr-stack
   labels:
     app.kubernetes.io/name: jellyfin
     app.kubernetes.io/instance: jellyfin
@@ -68,7 +68,7 @@ spec:
           emptyDir: {}
         - name: media
           persistentVolumeClaim:
-            claimName: jellyfin-media
+            claimName: arr-stack-media
       securityContext:
         fsGroup: 1000
         runAsUser: 1000

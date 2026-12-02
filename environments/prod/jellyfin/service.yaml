@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: jellyfin
-  namespace: jellyfin
+  namespace: arr-stack
   labels:
     app.kubernetes.io/name: jellyfin
     app.kubernetes.io/instance: jellyfin
