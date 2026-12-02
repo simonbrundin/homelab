@@ -51,8 +51,6 @@ spec:
               mountPath: /config
             - name: media
               mountPath: /media
-            - name: downloads
-              mountPath: /downloads
           resources:
             requests:
               cpu: 100m
@@ -78,9 +76,6 @@ spec:
         - name: media
           persistentVolumeClaim:
             claimName: arr-stack-media
-        - name: downloads
-          persistentVolumeClaim:
-            claimName: arr-stack-downloads
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000

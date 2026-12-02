@@ -54,8 +54,11 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
-            - name: downloads
-              mountPath: /downloads
+            # Samma volym som *arr-stacken och jellyfin ser pa /media, sa
+            # importerna blir hardlinks/rename istallet for kopior.
+            # Nedladdningar hamnar i /media/downloads/<kategori>.
+            - name: media
+              mountPath: /media
           resources:
             requests:
               cpu: 100m
@@ -76,9 +79,9 @@ spec:
         - name: config
           persistentVolumeClaim:
             claimName: arr-stack-qbittorrent-config
-        - name: downloads
+        - name: media
           persistentVolumeClaim:
-            claimName: arr-stack-downloads
+            claimName: arr-stack-media
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
