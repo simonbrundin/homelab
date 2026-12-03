@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: thingport
+  labels:
+    app.kubernetes.io/name: thingport
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/instance: thingport
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: thingport
+      app.kubernetes.io/component: frontend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: thingport
+        app.kubernetes.io/component: frontend
+        app.kubernetes.io/instance: thingport
+    spec:
+      containers:
+        - name: frontend
+          image: ghcr.io/tautvydasderzinskas/thingport-frontend:1.2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: thingport
+  labels:
+    app.kubernetes.io/name: thingport
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/instance: thingport
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: thingport
+    app.kubernetes.io/component: frontend

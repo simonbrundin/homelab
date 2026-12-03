@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: thingport
+  labels:
+    app.kubernetes.io/name: thingport
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/instance: thingport
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  # API:t och storage-volymen får bara köras på en pod i taget.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: thingport
+      app.kubernetes.io/component: backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: thingport
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/instance: thingport
+    spec:
+      containers:
+        - name: backend
+          image: ghcr.io/tautvydasderzinskas/thingport-backend:1.2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            # entrypoint.sh rättar appuser till PUID/PGID och äger /app/storage.
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: "Europe/Stockholm"
+            - name: FILE_STORAGE
+              value: "/app/storage"
+            # CNPG genererar thingport-db-app när databasen är bootstrappad.
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: thingport-db-app
+                  key: uri
+            - name: AUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: thingport-secret
+                  key: AUTH_SECRET
+            - name: AUTH_TOKEN_TTL
+              value: "43200"
+            - name: PUBLIC_URL
+              value: "https://thingport.simonbrundin.com"
+            - name: FLARESOLVERR_URL
+              value: "http://flaresolverr:8191/v1"
+            - name: FLARESOLVERR_REQUIRE_HTTPS
+              value: "false"
+            # Noden har 64 GiB; utan tak tror V8 att den får ta mer än 3 GiB.
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size=2048"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+          # Liveness på enbart porten: /api/health frågar databasen och ska inte
+          # starta om API:t bara för att Postgres tillfälligt är borta.
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          volumeMounts:
+            - name: storage
+              mountPath: /app/storage
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: thingport-storage
+---
+apiVersion: v1
+kind: Service
+metadata:
+  # Namnet måste vara "backend": frontend-imagens nginx.conf proxar till
+  # http://backend:8000 och den configen går inte att peka om via env.
+  name: backend
+  namespace: thingport
+  labels:
+    app.kubernetes.io/name: thingport
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/instance: thingport
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: thingport
+    app.kubernetes.io/component: backend

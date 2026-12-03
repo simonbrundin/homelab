@@ -1,0 +1,8 @@
+extends: default
+
+# SOPS-krypterade secrets lagras som en enda lång base64-rad per värde. Raden
+# kan inte brytas utan att dekrypteringen går sönder, så radlängdsregeln gäller
+# inte för dem. Alla andra manifest håller 80 kolumner.
+ignore: |
+  environments/**/*-secret.yaml
+  environments/**/secret.yaml

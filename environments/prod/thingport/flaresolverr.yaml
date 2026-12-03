@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flaresolverr
+  namespace: thingport
+  labels:
+    app.kubernetes.io/name: thingport
+    app.kubernetes.io/component: flaresolverr
+    app.kubernetes.io/instance: thingport
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: thingport
+      app.kubernetes.io/component: flaresolverr
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: thingport
+        app.kubernetes.io/component: flaresolverr
+        app.kubernetes.io/instance: thingport
+    spec:
+      containers:
+        - name: flaresolverr
+          image: ghcr.io/flaresolverr/flaresolverr:v3.5.2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8191
+              protocol: TCP
+          env:
+            - name: LOG_LEVEL
+              value: "info"
+            - name: TZ
+              value: "Europe/Stockholm"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          volumeMounts:
+            # Chromium i containern behöver mer /dev/shm än Kubernetes 64 MiB.
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flaresolverr
+  namespace: thingport
+  labels:
+    app.kubernetes.io/name: thingport
+    app.kubernetes.io/component: flaresolverr
+    app.kubernetes.io/instance: thingport
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8191
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: thingport
+    app.kubernetes.io/component: flaresolverr

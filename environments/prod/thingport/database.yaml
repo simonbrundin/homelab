@@ -1,0 +1,28 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: thingport-db
+  namespace: thingport
+  labels:
+    app.kubernetes.io/name: thingport
+    app.kubernetes.io/component: database
+spec:
+  instances: 1
+  # Postgres 16, samma huvudversion som Thingports egen compose-fil.
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.4
+  storage:
+    size: 5Gi
+    storageClass: longhorn-single-replica
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  bootstrap:
+    initdb:
+      database: thingport
+      owner: thingport
+      encoding: UTF8
+      localeCType: C
+      localeCollate: C
