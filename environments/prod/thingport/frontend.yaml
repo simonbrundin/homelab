@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: ghcr.io/tautvydasderzinskas/thingport-frontend:1.2.0
+          image: ghcr.io/tautvydasderzinskas/thingport-frontend:1.8.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
