@@ -6,11 +6,11 @@ metadata:
   labels:
     app.kubernetes.io/name: immich
 spec:
-  instances: 1
+  instances: 3
   imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18
   storage:
-    size: 10Gi
-    storageClass: longhorn-single-replica
+    size: 5Gi
+    storageClass: cnpg
   bootstrap:
     initdb:
       database: immich
@@ -25,6 +25,17 @@ spec:
   postgresql:
     shared_preload_libraries:
       - "vchord"
+    parameters:
+      # WAL-en är det som tar plats, inte datan. Med CNPG:s default
+      # (wal_keep_size 512MB, max_wal_size 1GB) låg pg_wal på ~600 MB per
+      # instans. Se docs/cnpg-storageclass-migration.md i infrastructure.
+      max_wal_size: "256MB"
+      min_wal_size: "64MB"
+      wal_keep_size: "128MB"
+      # Utan tak växer WAL obegränsat om en standby ligger efter, eftersom
+      # dess replikeringsslot håller kvar WAL. Disken fylls och primary får
+      # PANIC. Med tak tappas slotten i stället och standbyn klonas om.
+      max_slot_wal_keep_size: "256MB"
   enableSuperuserAccess: true
   managed:
     roles:

@@ -7,8 +7,9 @@
 # Klustret refererar hit via plugins: barman-cloud.cloudnative-pg.io med
 # parameters.barmanObjectName: thingport-db-backups.
 #
-# Varför: klustret kör en enda instans, så Postgres replikerar inte
-# själv - Longhorn-plattan är den enda kopian av datan.
+# Varför: Postgres-replikering skyddar mot att en nod dör, men inte mot
+# DROP TABLE eller en trasig migrering. Backupen ger
+# point-in-time-recovery.
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
