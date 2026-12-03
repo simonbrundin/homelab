@@ -5,7 +5,9 @@ resources:
   - namespace.yaml
   - pvc.yaml
   - database.yaml
+  - db-backup.yaml
   - database-secret.yaml
+  - db-backup.enc.yaml
   - ocirepository.yaml
   - config.yaml
   - helmrelease.yaml

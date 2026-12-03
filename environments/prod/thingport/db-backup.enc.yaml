@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: thingport-db-backup
+    namespace: thingport
+type: Opaque
+stringData:
+    ACCESS_KEY_ID: ENC[AES256_GCM,data:nSTupPMxvVyx1a2G95p8iaaYF+4OhSNucfDNEV2ix2I=,iv:iUfzN1k5qnVw5fkfTmKqYS1BPHltcIWzBli8baHVeYo=,tag:Ho0xOXfobVjbC/e5mEDCWA==,type:str]
+    ACCESS_SECRET_KEY: ENC[AES256_GCM,data:LiQqkWZ9/d7o/5b2eyevLXP87qQ3ZAE8U8AZ4sluVbVaSUJ/VFEUl5DJe4CLyjEwGtDS+YD939zVn8Hz0ZeG/Q==,iv:wE2g9Nuo+SmrSvAxCfAYzZCbhHPLZwFAlg20s1l7DYc=,tag:GoRS54K7XhZOvNXnerwCpw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBlbmRBSG1wYW10UkdOa3I5
+            TjRMcVprK0dRTGhMYUdpcjJ4RHdOWFJkMzE0ClZodWVacmMzeGFvcjRmZFppTFRi
+            RFJDelFzZmc0K1pjWFNRWGVmRGJDc0EKLS0tIDlPd3VWTGZRODZ5TStJNWgxV21i
+            UW4zdCtsQUhaKzM1bWVlUHJ5eSswS3MKQJ0Bn1q291s/0rqe3wFutDHXdLFREypG
+            /Q3bybuU4Vsc/5RUF8/gUp4tEXrOq0rZx14ejyeAhKxr69Gbk/wKNg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1e6cmv0vp3ymmhnqv7rrgy2a7wpnnutawqy509wqm3cn7467cps6qupp354
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-03T11:50:09Z"
+    mac: ENC[AES256_GCM,data:04Fz2WAPGd6BvXHtkWV/2RkKrPyFzT9ZyXdSiq21gdN9C7dwwS1Qt5hLKRrKQPwFfld8srkDb7zVXc6nFRCXpx0AV5UQ8kacLxAKUGm2zCy3QARtZWsNl0OL9EMLkelVEvr059PlM6Y5Rdq+wmQVvc+ou72M4VIK1Auxl+/J0z4=,iv:WCBVzOYDA2F2Aa36Ax8R/NtlCrAd7AlagRTzGbSw7e0=,tag:zl0iUynnSVWJWJTBj8oATg==,type:str]
+    version: 3.13.3

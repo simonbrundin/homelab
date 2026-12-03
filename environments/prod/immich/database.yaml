@@ -31,3 +31,14 @@ spec:
       - name: immich
         superuser: true
         login: true
+  # Backup till objektlagring via Barman Cloud-pluginen. Destination,
+  # nycklar och retention ligger i ObjectStore immich-db-backups.
+  # Pluginen och CNPG:s inbyggda barmanObjectStore får inte vara aktiva
+  # samtidigt, så det här är ett byte i ett steg.
+  backup:
+    target: prefer-standby
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: immich-db-backups

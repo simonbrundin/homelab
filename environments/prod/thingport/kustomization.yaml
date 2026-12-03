@@ -6,7 +6,9 @@ namespace: thingport
 resources:
   - namespace.yaml
   - secret.yaml
+  - db-backup.enc.yaml
   - database.yaml
+  - db-backup.yaml
   - storage-pvc.yaml
   - flaresolverr.yaml
   - backend.yaml

@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: immich-db-backup
+    namespace: immich
+type: Opaque
+stringData:
+    ACCESS_KEY_ID: ENC[AES256_GCM,data:RsmsJNXmClpm20n7eRx57HZE0pY9To744RgckvU47Zs=,iv:bBumK8hObVlkxj2iMAz1ebv1eKvsP1EJSGhzj52uWZo=,tag:CkZ+xK/PjyftSxFpXtr0sA==,type:str]
+    ACCESS_SECRET_KEY: ENC[AES256_GCM,data:o/5bX8RsKLOZWBPm9x3MOLdnJbs1RRu7XkDkCkkw67EN9mdn8u1ARem1awLPutN8J6BtPtofJtmgVUO2qyrQQg==,iv:rDYXKarCvrSVYr8Wgzdy18CsqYJurlqD6XzGIykbVRQ=,tag:tq8mrt5RTKmpfvFqEDtocQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRN3p2a1VtWGxUSTgxaUtX
+            RzE1aWJWWkYweWg3V0REdTlsZmZkNGE1UWxjCndoTEJYOE5WTzJncFhtUVZPVmpy
+            V2x0T20wQVJQN3ZmN3YrdUoxbjN3TVUKLS0tIGp3NGdOdElWbEQ0dGsyL3hQS0Zu
+            THlqbXhRMmF4UmFmb3dOSFJnenlFYXMKHjSohp3UcDh8jk2z9UYOGFDg8QYdNRan
+            XsI1/vrPSbNEOBerLzjU7e5z7w5cmdl061g2UpOMFutK1jbdSCkgog==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1e6cmv0vp3ymmhnqv7rrgy2a7wpnnutawqy509wqm3cn7467cps6qupp354
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-03T11:50:09Z"
+    mac: ENC[AES256_GCM,data:A874boIlIR1dIE0+dKcvZWlFoH91kW/3W7/qeBSSdXK+arbZt5ysstAxVwcXw+BJgJI8rc4RkWXAOtpDM0d8mkhEKXd7yDGUPnico5K0yEosVe/SzKKZ2os1p6DPe9W7drxW+yBwK943ARjqSA4WdGp8hK1lD2i7LVB3+KW3hHs=,iv:5vwc3dxce/QMPW6tQa5hSeDxzZ2XfQV+nKy8KLbU7PU=,tag:OYDYbN4sky9rA7vP/xWS0A==,type:str]
+    version: 3.13.3
