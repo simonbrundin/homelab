@@ -24,7 +24,7 @@ spec:
   # Postgres 16, samma huvudversion som Thingports egen compose-fil.
   imageName: ghcr.io/cloudnative-pg/postgresql:16.4
   storage:
-    size: 1Gi
+    size: 5Gi
     storageClass: cnpg
   resources:
     requests:

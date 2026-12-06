@@ -9,7 +9,7 @@ spec:
   instances: 3
   imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18
   storage:
-    size: 5Gi
+    size: 10Gi
     storageClass: cnpg
   bootstrap:
     initdb:
