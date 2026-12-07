@@ -84,7 +84,7 @@ spec:
             claimName: arr-stack-sonarr-config
         - name: media
           persistentVolumeClaim:
-            claimName: arr-stack-media
+            claimName: arr-stack-media-v2
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000

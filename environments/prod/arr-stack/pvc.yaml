@@ -1,14 +1,23 @@
+# Mediebiblioteket (filmer, serier, nedladdningar).
+#
+# Ligger på longhorn-media: EN replika, diskSelector "hdd". Innehållet går att
+# ladda ner igen, så tre kopior är slöseri - se infrastruktur-repots
+# components/longhorn-system/README.md.
+#
+# Heter -v2 eftersom storageClassName är immutable: volymen flyttades genom att
+# kopiera data till en ny PVC och peka om poddarna (2026-12-07). Den gamla
+# volymen låg på default-klassen longhorn med 3 replikor.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: arr-stack-media
+  name: arr-stack-media-v2
   namespace: arr-stack
   labels:
     app.kubernetes.io/name: arr-stack
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: longhorn
+  storageClassName: longhorn-media
   resources:
     requests:
       storage: 100Gi
