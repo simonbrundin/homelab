@@ -57,18 +57,36 @@ spec:
               memory: 256Mi
             limits:
               memory: 512Mi
+          # Bazarr är långsam att starta (den laddar språk, providers och
+          # databasen innan /ping svarar) och kan ta längre än 1 s på sig att
+          # svara under uppstarten. Utan startupProbe dödar liveness-proben den
+          # innan den är uppe: kubelet skickar SIGTERM och containern avslutas
+          # med exit 0, vilket ser ut som en lyckad avslutning men är en
+          # probe-dödad process. Det gav CrashLoopBackOff och gjorde att
+          # Flux-kustomizationen homelab aldrig blev grön.
+          #
+          # timeoutSeconds var dessutom osatt (default 1 s) på liveness, vilket
+          # är för kort för en app som svarar på en Node/Flask-stack.
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30 # upp till 5 minuter att starta
           livenessProbe:
             httpGet:
               path: /ping
               port: http
-            initialDelaySeconds: 30
-            periodSeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
           readinessProbe:
             httpGet:
               path: /ping
               port: http
-            initialDelaySeconds: 10
-            periodSeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
       volumes:
         - name: config
           persistentVolumeClaim:
