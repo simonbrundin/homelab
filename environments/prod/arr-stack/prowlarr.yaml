@@ -55,6 +55,12 @@ spec:
               memory: 256Mi
             limits:
               memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
           livenessProbe:
             httpGet:
               path: /ping

@@ -65,6 +65,11 @@ spec:
               memory: 256Mi
             limits:
               memory: 1Gi
+          startupProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 60
           livenessProbe:
             tcpSocket:
               port: 8080
