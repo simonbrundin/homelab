@@ -73,7 +73,7 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: shelfmark-config
+            claimName: shelfmark-config-v2
         - name: books
           persistentVolumeClaim:
             claimName: shelfmark-books
