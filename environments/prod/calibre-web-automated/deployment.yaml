@@ -61,6 +61,12 @@ spec:
               value: "8083"
             - name: CWA_UPLOAD_FOLDER
               value: "/books"
+            # Ingest-tjänsten tittar annars på /cwa-book-ingest (dirs.json).
+            # Här pekas den på /books, som är samma RWX-volym som Shelfmark
+            # skriver sina nedladdningar till - då importeras de automatiskt
+            # i Calibre-biblioteket utan något kopieringsjobb emellan.
+            - name: WATCH_FOLDER
+              value: "/books"
           resources:
             requests:
               cpu: 100m

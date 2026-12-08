@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: shelfmark
-  namespace: shelfmark
+  namespace: calibre-web-automated
   labels:
     app.kubernetes.io/name: shelfmark
     app.kubernetes.io/instance: shelfmark
@@ -73,7 +73,7 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: shelfmark-config-v2
+            claimName: shelfmark-config
         - name: books
           persistentVolumeClaim:
             claimName: shelfmark-books

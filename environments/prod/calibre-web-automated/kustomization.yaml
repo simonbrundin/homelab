@@ -9,3 +9,6 @@ resources:
   - deployment.yaml
   - http-route.yaml
   - pvc.yaml
+  - shelfmark-deployment.yaml
+  - shelfmark-service.yaml
+  - shelfmark-http-route.yaml

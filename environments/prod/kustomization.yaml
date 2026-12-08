@@ -6,7 +6,6 @@ resources:
   - uptime-kuma
   - immich
   - calibre-web-automated
-  - shelfmark
   - stalwart
   - bulwark
   - seerr

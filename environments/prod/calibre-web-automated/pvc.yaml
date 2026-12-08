@@ -44,3 +44,18 @@ spec:
     requests:
       storage: 5Gi
   storageClassName: longhorn
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shelfmark-config
+  namespace: calibre-web-automated
+  labels:
+    app.kubernetes.io/name: shelfmark
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi
+  storageClassName: longhorn
