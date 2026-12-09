@@ -47,12 +47,25 @@ spec:
             - name: SEARCH_MODE
               value: "universal"
           resources:
+            # Chrome-bypassern (CDP) startar när Anna's Archive svarar 403, och
+            # den behöver mer än 512Mi: podden OOMKillades (exit 137) mitt i
+            # sökningar, och webbläsaren fick då 504 från ingången. En sökning
+            # startar Chrome, väntar ut en challenge och kan dra 800-1200 MiB.
             requests:
-              cpu: 50m
-              memory: 128Mi
-            limits:
-              cpu: 500m
+              cpu: 100m
               memory: 512Mi
+            limits:
+              cpu: 1500m
+              memory: 2Gi
+          # Chrome-start tar 40-60 s. Utan startupProbe hann livenessProbe
+          # döda podden innan appen svarade, vilket gjorde att den
+          # startade om i loop. Startup-proben ger upp till 200 s.
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            failureThreshold: 40
           livenessProbe:
             httpGet:
               path: /
