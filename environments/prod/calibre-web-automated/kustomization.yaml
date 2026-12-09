@@ -12,3 +12,4 @@ resources:
   - shelfmark-deployment.yaml
   - shelfmark-service.yaml
   - shelfmark-http-route.yaml
+  - shelfmark-timeout.yaml

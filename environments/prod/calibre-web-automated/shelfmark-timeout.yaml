@@ -1,0 +1,23 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: shelfmark-route-timeout
+  namespace: calibre-web-automated
+  labels:
+    app.kubernetes.io/name: shelfmark
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: shelfmark-route
+  timeout:
+    http:
+      # Envoys standard för requestTimeout är 15 s. Shelfmarks
+      # release-sökning går via Chrome-bypassern när Anna's Archive svarar 403,
+      # och en kall sökning tar 40-60 s (Chrome-start + challenge). Med
+      # standardtimeouten klippte ingången anslutningen och webbläsaren visade
+      # "Error Loading Releases - Server unavailable (504)".
+      requestTimeout: 180s
+      # Shelfmark streamar sökprogress över WebSocket; en tyst period ska inte
+      # stänga strömmen.
+      streamIdleTimeout: 180s
