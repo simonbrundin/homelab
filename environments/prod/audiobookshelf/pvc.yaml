@@ -1,0 +1,34 @@
+# Config och metadata för Audiobookshelf.
+#
+# Båda på longhorn-single-replica: innehållet är litet (inställningar, databas,
+# omslagsbilder) och går att återskapa - biblioteket självt ligger på
+# arr-stack-media-v2, som är den volym som bär själva ljudböckerna.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: audiobookshelf-config
+  namespace: arr-stack
+  labels:
+    app.kubernetes.io/name: audiobookshelf
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-single-replica
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: audiobookshelf-metadata
+  namespace: arr-stack
+  labels:
+    app.kubernetes.io/name: audiobookshelf
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-single-replica
+  resources:
+    requests:
+      storage: 2Gi

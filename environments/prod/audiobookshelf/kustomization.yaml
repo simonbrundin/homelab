@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Audiobookshelf deployas i arr-stack-namespacet, av samma skäl som jellyfin:
+# ljudböckerna ligger på PVC:n arr-stack-media-v2, och en PVC kan bara
+# monteras av pods i samma namespace. Därför delar den volym med
+# radarr/sonarr/qbittorrent/jellyfin.
+namespace: arr-stack
+
+resources:
+  - pvc.yaml
+  - service.yaml
+  - deployment.yaml
+  - http-route.yaml
