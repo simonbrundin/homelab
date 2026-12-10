@@ -25,6 +25,17 @@ spec:
         fsGroup: 1000
         runAsUser: 1000
         runAsGroup: 1000
+      # Calibre-biblioteket (cwa-library) är RWO: volymen kan bara monteras av
+      # pods på EN nod. Shelfmark behöver metadata.db för att kunna hoppa över
+      # böcker som redan finns, så den måste hamna på samma nod som
+      # Calibre-Web. Utan det här hamnar den var som helst och mounten fastnar.
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: calibre-web-automated
+              topologyKey: kubernetes.io/hostname
       containers:
         - name: shelfmark
           image: ghcr.io/calibrain/shelfmark:latest
@@ -92,6 +103,11 @@ spec:
             # filerna, /media/audiobooks där Audiobookshelf läser.
             - name: media
               mountPath: /media
+            # Skrivskyddat: Shelfmark läser bara metadata.db för att se om
+            # boken redan finns i biblioteket.
+            - name: library
+              mountPath: /calibre-library
+              readOnly: true
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -102,3 +118,7 @@ spec:
         - name: media
           persistentVolumeClaim:
             claimName: audiobooks-media
+        - name: library
+          persistentVolumeClaim:
+            claimName: cwa-library
+            readOnly: true
