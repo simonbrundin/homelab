@@ -44,6 +44,10 @@ spec:
               value: "8084"
             - name: INGEST_DIR
               value: "/books"
+            # Ljudböcker får aldrig hamna i /books - det är Calibres
+            # ingest-katalog och skulle importera en m4b-mapp som en bok.
+            - name: INGEST_DIR_AUDIOBOOK
+              value: "/media/audiobooks"
             - name: SEARCH_MODE
               value: "universal"
           resources:
@@ -83,6 +87,11 @@ spec:
               mountPath: /config
             - name: books
               mountPath: /books
+            # Samma Longhorn-volym som arr-stack ser (via NFS-PV:n i
+            # audiobooks-media.yaml): /media/downloads dit SABnzbd lämnar
+            # filerna, /media/audiobooks där Audiobookshelf läser.
+            - name: media
+              mountPath: /media
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -90,3 +99,6 @@ spec:
         - name: books
           persistentVolumeClaim:
             claimName: shelfmark-books
+        - name: media
+          persistentVolumeClaim:
+            claimName: audiobooks-media

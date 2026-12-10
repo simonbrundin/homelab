@@ -1,0 +1,56 @@
+# Ljudboksvolymen, sedd från calibre-web-automated-namnrymden.
+#
+# Egentligen är det SAMMA Longhorn-volym som arr-stack-media-v2 (RWX, klass
+# longhorn-media) - den som jellyfin, radarr, sonarr, qbittorrent och
+# audiobookshelf redan använder. En PVC kan bara monteras av pods i sin egen
+# namnrymd, så Shelfmark (som ligger här) kan inte referera den direkt.
+#
+# Longhorn exporterar RWX-volymer över NFS via en share-manager, och den
+# exporten är cluster-global. Därför binds en statisk PV mot samma export:
+# Shelfmark ser då /media/downloads (där SABnzbd/qBittorrent lämnar filerna)
+# och /media/audiobooks (där Audiobookshelf läser) - vilket är precis vad
+# Shelfmark behöver för att kunna organisera ljudböcker på plats.
+#
+# FÄLLA: `server` innehåller volymens UID. Skapas volymen om får den nytt UID
+# och den här PV:n måste uppdateras - annars hänger Shelfmark på en död
+# NFS-export. mountOptions är soft av samma skäl: en försvunnen share-manager
+# ska ge I/O-fel, inte en hängd podd.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: arr-stack-media-nfs
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - nfsvers=4.1
+    - soft
+    - timeo=150
+    - retrans=3
+    - noresvport
+  nfs:
+    server: pvc-a1d92106-1c2e-4d98-854d-177843524d77.longhorn-system.svc.cluster.local
+    path: /
+  claimRef:
+    namespace: calibre-web-automated
+    name: audiobooks-media
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: audiobooks-media
+  namespace: calibre-web-automated
+  labels:
+    app.kubernetes.io/name: shelfmark
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: arr-stack-media-nfs
+  resources:
+    requests:
+      storage: 100Gi
