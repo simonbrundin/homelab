@@ -11,10 +11,15 @@
 # och /media/audiobooks (där Audiobookshelf läser) - vilket är precis vad
 # Shelfmark behöver för att kunna organisera ljudböcker på plats.
 #
-# FÄLLA: `server` innehåller volymens UID. Skapas volymen om får den nytt UID
-# och den här PV:n måste uppdateras - annars hänger Shelfmark på en död
-# NFS-export. mountOptions är soft av samma skäl: en försvunnen share-manager
-# ska ge I/O-fel, inte en hängd podd.
+# FÄLLA 1: `server` är share-managerns ClusterIP, inte dess DNS-namn. NFS-monteringen
+# görs av kubelet på noden, och Talos-noderna har inga search-domäner - de kan
+# alltså inte lösa "<svc>.longhorn-system.svc.cluster.local" (mount gav exit 32).
+# FÄLLA 2: ClusterIP:n kan bytas om Longhorn skapar om share-manager-tjänsten
+# (volymen kopplas från och till igen). Då måste raden nedan uppdateras:
+#   kubectl -n longhorn-system get svc pvc-a1d92106-1c2e-4d98-854d-177843524d77
+# FÄLLA 3: volymens UID ligger i namnet. Skapas volymen om måste både namn och
+# IP uppdateras. mountOptions är soft av samma skäl: en försvunnen
+# share-manager ska ge I/O-fel, inte en hängd podd.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -33,7 +38,7 @@ spec:
     - retrans=3
     - noresvport
   nfs:
-    server: pvc-a1d92106-1c2e-4d98-854d-177843524d77.longhorn-system.svc.cluster.local
+    server: 10.109.50.123
     path: /
   claimRef:
     namespace: calibre-web-automated
