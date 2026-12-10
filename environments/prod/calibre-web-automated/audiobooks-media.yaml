@@ -17,7 +17,9 @@
 # FÄLLA 2: ClusterIP:n kan bytas om Longhorn skapar om share-manager-tjänsten
 # (volymen kopplas från och till igen). Då måste raden nedan uppdateras:
 #   kubectl -n longhorn-system get svc pvc-a1d92106-1c2e-4d98-854d-177843524d77
-# FÄLLA 3: volymens UID ligger i namnet. Skapas volymen om måste både namn och
+# FÄLLA 3: volymens UID ligger i både server-tjänstens namn och i export-
+# sökvägen - Longhorn exporterar roten och volymen som en underkatalog
+# (/<pvc-uid>), så `path: /` ger en tom katalog med volymen som enda post. Skapas volymen om måste både namn och
 # IP uppdateras. mountOptions är soft av samma skäl: en försvunnen
 # share-manager ska ge I/O-fel, inte en hängd podd.
 apiVersion: v1
@@ -39,7 +41,7 @@ spec:
     - noresvport
   nfs:
     server: 10.109.50.123
-    path: /
+    path: /pvc-a1d92106-1c2e-4d98-854d-177843524d77
   claimRef:
     namespace: calibre-web-automated
     name: audiobooks-media
