@@ -86,10 +86,10 @@ spec:
             main:
               resources:
                 requests:
-                  cpu: 1m
+                  cpu: 50m
                   memory: 32Mi
                 limits:
-                  cpu: 50m
+                  cpu: 250m
                   memory: 64Mi
   install:
     createNamespace: true
