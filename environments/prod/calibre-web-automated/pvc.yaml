@@ -10,8 +10,8 @@ spec:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 1Gi
-  storageClassName: longhorn
+      storage: 2Gi
+  storageClassName: longhorn-single-replica
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
