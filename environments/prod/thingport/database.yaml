@@ -45,7 +45,7 @@ spec:
                 values:
                   - "true"
   # Postgres 16, samma huvudversion som Thingports egen compose-fil.
-  imageName: ghcr.io/cloudnative-pg/postgresql:16.4
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.16-standard-bookworm
   storage:
     size: 5Gi
     storageClass: cnpg

@@ -18,7 +18,7 @@ spec:
         containers:
           main:
             image:
-              tag: v3.2.2
+              tag: v3.4.3
             env:
               DB_HOSTNAME:
                 value: immich-db-rw
@@ -95,7 +95,7 @@ spec:
     createNamespace: true
     timeout: 10m
     # Chart 0.13.2 values.schema.json $ref:ar till raw.githubusercontent.com
-    # vilket Helm inte kan lösa (external schema $ref resolution is not supported)
+    # vilket Helm inte kan lösa (external $ref stöds inte)
     disableSchemaValidation: true
   upgrade:
     disableSchemaValidation: true

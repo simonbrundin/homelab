@@ -22,6 +22,7 @@ spec:
       retries: 3
   values:
     image:
+      tag: "0.34.1"
       pullPolicy: IfNotPresent
 
     service:
