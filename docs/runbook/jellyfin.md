@@ -64,11 +64,6 @@ kubectl --context admin@cluster1 -n arr-stack logs deploy/jellyfin --tail=100
 `jellyfin/jellyfin:10.10.x`), merga till `main` och följ podden. Strategin är
 `Recreate`, så podden startar om och är tillfälligt otillgänglig.
 
-Notera att `environments/prod/jellyfin` även listas i
-`environments/prod/kustomization.yaml` (homelab-kustomizationen). Samma filer
-synkas av två kustomizationer - kontrollera att både `homelab` och `jellyfin`
-är Ready efter en ändring.
-
 ## Rollback
 
 Sätt tillbaka föregående image-tagg i `deployment.yaml` (eller `git revert`)
@@ -93,8 +88,6 @@ bli klar (se felsökning).
 - **Filmer/serier syns inte:** kontrollera att `arr-stack-media-v2` är Bound
   (`kubectl -n arr-stack get pvc arr-stack-media-v2`) och att podden kan läsa
   `/media` (uid/gid 1000).
-- **Två kustomizationer äger samma resurser:** se avsnittet Deploy - `homelab`
-  och `jellyfin` synkar båda `environments/prod/jellyfin`.
 
 ## Eskalering
 

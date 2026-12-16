@@ -32,7 +32,7 @@ homelab-rutterna har en Gateway-SecurityPolicy - apparna har egna inloggningar.
 | Audiobookshelf | `arr-stack` | <https://audiobooks.simonbrundin.com> | Deployment + config/metadata-PVC |
 | Jellyfin | `arr-stack` | <https://tv.simonbrundin.com> | Egen Flux-kustomization `jellyfin`, se [`jellyfin.md`](jellyfin.md) |
 
-`penpot` och `suggestarr` finns som kataloger i repot men ingår inte i
+`suggestarr` finns som katalog i repot men ingår inte i
 `environments/prod/kustomization.yaml` och deployas därför inte av
 `homelab`-kustomizationen just nu.
 
@@ -130,10 +130,6 @@ homelab-repot.
 - **HelmRelease fastnar:** `kubectl -n <ns> describe helmrelease <namn>` och
   `flux get helmreleases -A --context admin@cluster1`. Kontrollera att
   helmrepository/ocirepository och values är giltiga.
-- **Jellyfin-manifesterna synkas av två kustomizationer:** katalogen
-  `environments/prod/jellyfin` listas både i `environments/prod/kustomization.yaml`
-  (denna kustomization) och i den egna `jellyfin`-kustomizationen. Ändringar
-  gäller samma filer; kontrollera båda kustomizationernas status efter deploy.
 - **Shelfmark saknar media efter omstart av Longhorn:** NFS-PV:n pekar på
   share-managerns ClusterIP och volym-UID, se kommentaren i
   `calibre-web-automated/audiobooks-media.yaml`.
