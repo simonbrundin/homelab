@@ -1,0 +1,83 @@
+# Bakgrundssynk: lägger automatiskt till en Uptime Kuma-monitor för varje ny
+# hostname som finns i klustrets HTTPRoutes. Crossplane-App-XRD:n skapar en
+# HTTPRoute för appens domän, så nya tjänster får monitorering utan att något
+# väljs i App-resursen.
+#
+# Skriptet är samma som infrastructure/scripts/uptime-kuma-sync.py (håll i
+# synk; --in-cluster läser HTTPRoutes via ServiceAccount-token i stället för
+# kubectl). Credentials (UK_USERNAME/UK_PASSWORD) ligger SOPS-krypterade i
+# sync-credentials.enc.yaml.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: uptime-kuma-sync
+  namespace: uptime-kuma
+spec:
+  # Var tionde minut räcker: Flux synkar ändå bara var 5:e minut, och en ny
+  # monitor dyker upp inom 10 minuter efter att HTTPRoute:n skapats.
+  schedule: "*/10 * * * *"
+  timeZone: Europe/Stockholm
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 180
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: uptime-kuma-sync
+        spec:
+          serviceAccountName: uptime-kuma-sync
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: sync
+              image: python:3.12-alpine
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  python3 -m pip install --quiet --no-cache-dir \
+                    --target /tmp/pydeps python-socketio websocket-client
+                  exec python3 /scripts/uptime-kuma-sync.py \
+                    --in-cluster \
+                    --url http://uptime-kuma.uptime-kuma.svc.cluster.local:3001
+              env:
+                - name: PYTHONPATH
+                  value: /tmp/pydeps
+              envFrom:
+                - secretRef:
+                    name: uptime-kuma-sync-credentials
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 300m
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: script
+              configMap:
+                name: uptime-kuma-sync-script
+            - name: tmp
+              emptyDir: {}

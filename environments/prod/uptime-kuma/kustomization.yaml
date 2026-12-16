@@ -8,3 +8,13 @@ resources:
   - helmrepository.yaml
   - helmrelease.yaml
   - http-route.yaml
+  - sync-rbac.yaml
+  - sync-cronjob.yaml
+  - sync-credentials.enc.yaml
+
+configMapGenerator:
+  - name: uptime-kuma-sync-script
+    files:
+      - uptime-kuma-sync.py
+    options:
+      disableNameSuffixHash: true
