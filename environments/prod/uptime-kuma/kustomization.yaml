@@ -8,6 +8,8 @@ resources:
   - helmrepository.yaml
   - helmrelease.yaml
   - http-route.yaml
+  - security-policy.yaml
+  - oidc-secret.enc.yaml
   - sync-rbac.yaml
   - sync-cronjob.yaml
   - sync-credentials.enc.yaml

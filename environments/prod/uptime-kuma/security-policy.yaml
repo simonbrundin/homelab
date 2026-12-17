@@ -1,0 +1,29 @@
+# OIDC-skydd för Uptime Kuma (uptime.simonbrundin.com).
+# Klienten är uptime-kuma i Zitadel (eget projekt med projectRoleCheck, samma
+# mönster som stk/matchmaker/pappa). client-secret ligger SOPS-krypterad i
+# oidc-secret.enc.yaml (Secret uptime-kuma-oidc-client).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: uptime-kuma-oidc
+  namespace: uptime-kuma
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: uptime-kuma
+  oidc:
+    provider:
+      issuer: "https://auth.simonbrundin.com"
+    clientID: "404328357811981977"
+    clientSecret:
+      name: "uptime-kuma-oidc-client"
+    redirectURL: "https://uptime.simonbrundin.com/oauth2/callback"
+    logoutPath: "/logout"
+    refreshToken: true
+    forwardAccessToken: true
+    scopes:
+      - openid
+      - profile
+      - email
+      - urn:zitadel:iam:org:project:roles
