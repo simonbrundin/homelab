@@ -23,8 +23,10 @@ spec:
     remediation:
       retries: 3
   values:
+    # Timestamp-taggen är samma 0.34.1-release byggd om med uppdaterade
+    # baspaket (Django 6.0.11 m.fl.) och rättar de kritiska CVE:erna.
     image:
-      tag: "0.34.1"
+      tag: "0.34.1-20261216010243"
       pullPolicy: IfNotPresent
 
     service:

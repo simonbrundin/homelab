@@ -27,7 +27,10 @@ spec:
       hostname: jellyfin
       containers:
         - name: jellyfin
-          image: jellyfin/jellyfin:10.11.11
+          # 12.4 är senaste stabila; 10.11.x -> 12.0 är en direktuppgradering
+          # enligt release notes. DB-migreringen kan inte rullas tillbaka utan
+          # restore - jellyfin-config har daglig Longhorn-backup.
+          image: jellyfin/jellyfin:12.4
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
