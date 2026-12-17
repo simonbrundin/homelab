@@ -120,6 +120,27 @@ sops --decrypt environments/prod/<fil>.yaml
 Lägg aldrig klartext i repot; kryptera med samma age-recipient som resten av
 homelab-repot.
 
+## Stalwart (v1.x)
+
+Sedan 2026-12-17 körs Stalwart `v1.3.1-alpine` via chart `stalwart` 1.3.1.
+Migreringen från v0.16 gjordes med `stalwart-migrate` 1.1.0 efter att källan
+uppgraderats till v0.16.27. Den nya datastoren ligger på PVC
+`stalwart-v1-data`, monterad på `/var/lib/stalwart-v1`; den gamla
+0.16-datastoren finns kvar orörd på PVC `data-stalwart-stalwart-0`
+(`/var/lib/stalwart`) för rollback.
+
+- Chart 1.3.1 har en bugg i helpern `stalwart.mailTls.enabled` som renderar en
+  `tls-sync`-sidecar och en `mail-tls`-volym med `secretName: null` trots att
+  `mailTls` är av. HelmReleasen har en `postRenderers`-patch som tar bort dem,
+  monterar `stalwart-v1-data` (chartet saknar `existingClaim`) och sätter
+  requests/limits på `v1-mark`-hook-Jobbet så Kyvernos
+  `require-requests-limits`-policy släpper igenom det.
+- `v1Migrate.alreadyDone: true` talar om att v1-migreringen redan är gjord så
+  chartets egna `v1Migrate`-jobb inte krävs.
+- Rollback: sätt HelmRelease till chart `0.2.8`, image `v0.16.27` och
+  `config.path: /var/lib/stalwart`; 0.16-datastoren är oförändrad (blobs
+  kopierades till v1 i stället för att delas).
+
 ## Felsökning
 
 - **Flux `homelab` är inte Ready:** `kubectl -n flux-system describe kustomization
