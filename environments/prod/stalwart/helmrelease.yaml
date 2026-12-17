@@ -25,6 +25,8 @@ spec:
   # tls-sync-sidecar och en mail-tls-volym med secretName null trots att
   # mailTls är avstängt. Patchen tar bort dem och monterar dessutom den
   # migrerade v1-datastoren (stalwart-v1-data) på /var/lib/stalwart-v1.
+  # Andra patchen sätter requests/limits på v1-mark-hookens container så
+  # Kyvernos require-requests-limits-policy släpper igenom jobbet.
   postRenderers:
     - kustomize:
         patches:
@@ -56,6 +58,25 @@ spec:
                       - name: v1-data
                         persistentVolumeClaim:
                           claimName: stalwart-v1-data
+          - target:
+              kind: Job
+              name: stalwart-stalwart-v1-mark
+            patch: |
+              apiVersion: batch/v1
+              kind: Job
+              metadata:
+                name: stalwart-stalwart-v1-mark
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: mark
+                        resources:
+                          requests:
+                            cpu: 10m
+                            memory: 32Mi
+                          limits:
+                            memory: 64Mi
   values:
     image:
       repository: stalwartlabs/stalwart
