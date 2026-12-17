@@ -7,6 +7,13 @@ metadata:
     app.kubernetes.io/name: immich
 spec:
   instances: 3
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
   # Poddplacering: instansen ska helst köra på en nod som har en Longhorn-disk
   # med taggen "ssd". `cnpg`-klassen har dataLocality: best-effort, så Longhorn
   # lägger replikan på poddens nod när det går; kör podden på en nod utan
