@@ -1,0 +1,159 @@
+# OIDC-skydd för arr-stackens admin-ytor. Varje app har eget Zitadel-projekt
+# med projectRoleCheck (samma mönster som stk/matchmaker/pappa); klient-
+# hemligheterna ligger SOPS-krypterade i oidc-secrets/.
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: qbittorrent-oidc
+  namespace: arr-stack
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: qbittorrent-route
+  oidc:
+    provider:
+      issuer: "https://auth.simonbrundin.com"
+    clientID: "404331979694147449"
+    clientSecret:
+      name: "qbittorrent-oidc-client"
+    redirectURL: "https://qbittorrent.simonbrundin.com/oauth2/callback"
+    logoutPath: "/logout"
+    refreshToken: true
+    forwardAccessToken: true
+    scopes:
+      - openid
+      - profile
+      - email
+      - urn:zitadel:iam:org:project:roles
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: prowlarr-oidc
+  namespace: arr-stack
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: prowlarr-route
+  oidc:
+    provider:
+      issuer: "https://auth.simonbrundin.com"
+    clientID: "404331981740969625"
+    clientSecret:
+      name: "prowlarr-oidc-client"
+    redirectURL: "https://prowlarr.simonbrundin.com/oauth2/callback"
+    logoutPath: "/logout"
+    refreshToken: true
+    forwardAccessToken: true
+    scopes:
+      - openid
+      - profile
+      - email
+      - urn:zitadel:iam:org:project:roles
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: radarr-oidc
+  namespace: arr-stack
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: radarr-route
+  oidc:
+    provider:
+      issuer: "https://auth.simonbrundin.com"
+    clientID: "404331983485800089"
+    clientSecret:
+      name: "radarr-oidc-client"
+    redirectURL: "https://radarr.simonbrundin.com/oauth2/callback"
+    logoutPath: "/logout"
+    refreshToken: true
+    forwardAccessToken: true
+    scopes:
+      - openid
+      - profile
+      - email
+      - urn:zitadel:iam:org:project:roles
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: sonarr-oidc
+  namespace: arr-stack
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: sonarr-route
+  oidc:
+    provider:
+      issuer: "https://auth.simonbrundin.com"
+    clientID: "404331985163519865"
+    clientSecret:
+      name: "sonarr-oidc-client"
+    redirectURL: "https://sonarr.simonbrundin.com/oauth2/callback"
+    logoutPath: "/logout"
+    refreshToken: true
+    forwardAccessToken: true
+    scopes:
+      - openid
+      - profile
+      - email
+      - urn:zitadel:iam:org:project:roles
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: bazarr-oidc
+  namespace: arr-stack
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: bazarr-route
+  oidc:
+    provider:
+      issuer: "https://auth.simonbrundin.com"
+    clientID: "404331987394891417"
+    clientSecret:
+      name: "bazarr-oidc-client"
+    redirectURL: "https://bazarr.simonbrundin.com/oauth2/callback"
+    logoutPath: "/logout"
+    refreshToken: true
+    forwardAccessToken: true
+    scopes:
+      - openid
+      - profile
+      - email
+      - urn:zitadel:iam:org:project:roles
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: sabnzbd-oidc
+  namespace: arr-stack
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: sabnzbd-route
+  oidc:
+    provider:
+      issuer: "https://auth.simonbrundin.com"
+    clientID: "404331989106167449"
+    clientSecret:
+      name: "sabnzbd-oidc-client"
+    redirectURL: "https://sabnzbd.simonbrundin.com/oauth2/callback"
+    logoutPath: "/logout"
+    refreshToken: true
+    forwardAccessToken: true
+    scopes:
+      - openid
+      - profile
+      - email
+      - urn:zitadel:iam:org:project:roles

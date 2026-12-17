@@ -1,0 +1,30 @@
+# OIDC-skydd för Bulwark-webmailen (webmail.simonbrundin.com).
+# Klienten är bulwark i Zitadel (eget projekt med projectRoleCheck); klient-
+# hemligheten ligger SOPS-krypterad i oidc-secret.enc.yaml
+# (Secret bulwark-oidc-client). Mailklienter som pratar SMTP/IMAP mot
+# Stalwart går inte via den här HTTP-routen.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: bulwark-oidc
+  namespace: bulwark
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: bulwark
+  oidc:
+    provider:
+      issuer: "https://auth.simonbrundin.com"
+    clientID: "404331990683225753"
+    clientSecret:
+      name: "bulwark-oidc-client"
+    redirectURL: "https://webmail.simonbrundin.com/oauth2/callback"
+    logoutPath: "/logout"
+    refreshToken: true
+    forwardAccessToken: true
+    scopes:
+      - openid
+      - profile
+      - email
+      - urn:zitadel:iam:org:project:roles

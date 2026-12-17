@@ -14,3 +14,5 @@ resources:
   - sonarr.yaml
   - radarr.yaml
   - bazarr.yaml
+  - oidc-security-policies.yaml
+  - oidc-secrets

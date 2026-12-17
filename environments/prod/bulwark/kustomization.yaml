@@ -5,3 +5,5 @@ resources:
   - helmrepository.yaml
   - helmrelease.yaml
   - http-route.yaml
+  - security-policy.yaml
+  - oidc-secret.enc.yaml
