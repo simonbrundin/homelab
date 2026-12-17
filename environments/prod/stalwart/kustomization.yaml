@@ -7,3 +7,4 @@ resources:
   - helmrelease.yaml
   - http-route.yaml
   - mail-service.yaml
+  - v1-data-pvc.yaml

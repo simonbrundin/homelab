@@ -23,7 +23,8 @@ spec:
   values:
     image:
       repository: stalwartlabs/stalwart
-      tag: "v0.16.24"
+      # 0.16.27 krävs som källa för stalwart-migrate 0.16 -> 1.0.
+      tag: "v0.16.27"
 
     replicaCount: 1
 
