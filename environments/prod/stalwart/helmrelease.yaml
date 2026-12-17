@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: stalwart
-      version: "0.2.8"
+      version: "1.3.1"
       sourceRef:
         kind: HelmRepository
         name: stalwart
@@ -20,11 +20,51 @@ spec:
   upgrade:
     remediation:
       retries: 3
+  # Chart 1.3.1 har en bugg i helpern stalwart.mailTls.enabled: den returnerar
+  # strängen "false" som Go-mallens if tolkar som sant, så StatefulSet får en
+  # tls-sync-sidecar och en mail-tls-volym med secretName null trots att
+  # mailTls är avstängt. Patchen tar bort dem och monterar dessutom den
+  # migrerade v1-datastoren (stalwart-v1-data) på /var/lib/stalwart-v1.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: StatefulSet
+              name: stalwart-stalwart
+            patch: |
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: stalwart-stalwart
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: tls-sync
+                        $patch: delete
+                      - name: stalwart
+                        volumeMounts:
+                          - mountPath: /etc/stalwart/tls/ingress
+                            $patch: delete
+                          - name: v1-data
+                            mountPath: /var/lib/stalwart-v1
+                    volumes:
+                      - name: mail-tls
+                        $patch: delete
+                      - name: tls-sync-script
+                        $patch: delete
+                      - name: v1-data
+                        persistentVolumeClaim:
+                          claimName: stalwart-v1-data
   values:
     image:
       repository: stalwartlabs/stalwart
-      # 0.16.27 krävs som källa för stalwart-migrate 0.16 -> 1.0.
-      tag: "v0.16.27"
+      tag: "v1.3.1-alpine"
+
+    # 0.16 -> 1.x-migreringen är gjord manuellt med stalwart-migrate 1.1.0
+    # (2026-12-17). alreadyDone gör att chartets v1Migrate-jobb inte krävs.
+    v1Migrate:
+      alreadyDone: true
 
     replicaCount: 1
 
@@ -36,9 +76,12 @@ spec:
 
     # RocksDB for local storage (simple and efficient for homelab)
     # PostgreSQL can be configured later for multi-node setups
+    # v1-datastoren ligger på stalwart-v1-data (monterad av postRenderern).
+    # Den gamla 0.16-datastoren på data-stalwart-stalwart-0 ligger kvar orörd
+    # för rollback.
     config:
       "@type": RocksDb
-      path: /var/lib/stalwart
+      path: /var/lib/stalwart-v1
 
     # Persistent storage on Longhorn
     persistence:
