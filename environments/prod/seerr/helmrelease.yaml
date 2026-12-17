@@ -17,7 +17,8 @@ spec:
   values:
     image:
       repository: seerr-team/seerr
-      tag: latest
+      # Pinnad till aktuell release (samma digest som :latest 2026-12-17).
+      tag: v3.5.2
 
     service:
       type: ClusterIP

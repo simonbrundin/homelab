@@ -38,7 +38,9 @@ spec:
     spec:
       containers:
         - name: qbittorrent
-          image: lscr.io/linuxserver/qbittorrent:latest
+          # Pinnad version i stället för :latest - med imagePullPolicy
+          # IfNotPresent behöll gamla poddar en äldre digest av :latest.
+          image: lscr.io/linuxserver/qbittorrent:5.3.1
           ports:
             - name: webui
               containerPort: 8080

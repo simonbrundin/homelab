@@ -27,7 +27,10 @@ spec:
         fsGroup: 1000
       containers:
         - name: audiobookshelf
-          image: ghcr.io/advplyr/audiobookshelf:latest
+          # 2.39.0 = aktuell latest (2026-12-17). Gamla podden körde en äldre
+          # digest av :latest (14 kritiska Trivy-fynd); 2.39.0 har 4 kvar i
+          # upstream npm-beroenden utan fix ännu.
+          image: ghcr.io/advplyr/audiobookshelf:2.39.0
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 1000

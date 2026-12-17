@@ -38,7 +38,9 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
         - name: shelfmark
-          image: ghcr.io/calibrain/shelfmark:latest
+          # 1.8.0 = aktuell latest (2026-12-17); pinnad för att bli av med
+          # gammal digest av :latest med imagePullPolicy IfNotPresent.
+          image: ghcr.io/calibrain/shelfmark:1.8.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

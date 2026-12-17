@@ -26,7 +26,10 @@ spec:
         runAsUser: 0
       initContainers:
         - name: init-db
-          image: crocodilestick/calibre-web-automated:latest
+          # dev-447 = main efter v4.0.8 (2 bugfix-commits, uppdaterade
+          # Python-paket). v4.0.8 hade 13 kritiska CVE:er; dev-447 har 4 kvar
+          # (Go-stdlib i inbäddade kepubify-binaryt, ingen fix upstream ännu).
+          image: crocodilestick/calibre-web-automated:dev-447
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -46,7 +49,7 @@ spec:
               mountPath: /config
       containers:
         - name: calibre-web-automated
-          image: crocodilestick/calibre-web-automated:latest
+          image: crocodilestick/calibre-web-automated:dev-447
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
