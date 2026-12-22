@@ -21,9 +21,11 @@ spec:
     redirectURL: "https://uptime.simonbrundin.com/oauth2/callback"
     logoutPath: "/logout"
     refreshToken: true
+    defaultRefreshTokenTTL: 720h
     forwardAccessToken: true
     scopes:
       - openid
       - profile
       - email
       - urn:zitadel:iam:org:project:roles
+      - offline_access
