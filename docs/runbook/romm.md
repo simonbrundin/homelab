@@ -42,19 +42,21 @@ extern Redis behövs.
 
 | Volym | Plats | Klass | Innehåll |
 | --- | --- | --- | --- |
-| `romm-library` (50 Gi) | `/romm/library` | `longhorn-media` | ROM-bibliotek (`roms/{platform}/...`, `bios/...`) |
+| `romm-library-v2` (50 Gi, RWX) | `/romm/library` | `longhorn-media` | ROM-bibliotek (`roms/{platform}/...`, `bios/...`); delas med ROMarr |
 | `romm-assets` (5 Gi) | `/romm/assets` | `longhorn` | Saves, states, skärmbilder (3 replikor) |
 | `romm-resources` (5 Gi) | `/romm/resources` | `longhorn-single-replica` | Omslag/artwork från metadata-källor |
 | `romm-config` (1 Gi) | `/romm/config` | `longhorn-single-replica` | `config.yml` |
 | `romm-redis` (1 Gi) | `/redis-data` | `longhorn-single-replica` | Intern Valkey |
 
-Alla fem är RWO - podden kör en replika i taget.
+Utöver `romm-library-v2` (RWX, monteras även av ROMarr) är volymerna RWO -
+podden kör en replika i taget. `romm-library-v2` ersatte `romm-library`
+(2026-12-28) eftersom `accessModes` är immutable; den gamla volymen var tom.
 
 **Utöka biblioteket senare:** `longhorn-media` och övriga klasser har
 `allowVolumeExpansion: true`, så storleken kan höjas utan att skapa om PVC:n:
 
 ```bash
-kubectl --context admin@cluster1 -n romm patch pvc romm-library \
+kubectl --context admin@cluster1 -n romm patch pvc romm-library-v2 \
   --type merge -p '{"spec":{"resources":{"requests":{"storage":"100Gi"}}}}'
 ```
 
@@ -132,7 +134,7 @@ blockbackup för PVC:erna.
   `securityContext.fsGroup: 1000`.
 - **413 Request Entity Too Large:** Cloudflare Tunnel (free) begränsar
   uppladdningar till 100 MB oavsett klustrets inställningar. Större ROM-filer
-  får läggas på `romm-library` direkt (t.ex. `kubectl cp` till podden) och
+  får läggas på `romm-library-v2` direkt (t.ex. `kubectl cp` till podden) och
   sedan scannas.
 - **OOMKilled vid stora scanningar:** höj `limits.memory` (3 Gi nu) eller
   stäng av hash-beräkning i scan-dialogen.

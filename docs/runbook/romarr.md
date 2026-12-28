@@ -1,0 +1,127 @@
+# Runbook: ROMarr
+
+Spel-*arr (söker, DAT-verifierar och importerar ROM:ar) som skriver in i
+RomMs bibliotek och ber RomM scanna om.
+
+| | |
+| --- | --- |
+| URL | <https://romarr.simonbrundin.com> |
+| Namespace | `romm` |
+| Flux-kustomization | `homelab` i `flux-system` (källa: `github.com/simonbrundin/homelab`) |
+| Manifests | `environments/prod/romm/romarr-*.yaml` i homelab-repot |
+| Synk | var 5:e minut, `prune: true`, `wait: true`, SOPS-dekrypt med `sops-age` |
+
+## Vad tjänsten gör
+
+Deployment `romarr` (1 replika, strategi `Recreate`) kör
+`ghcr.io/blizzhacker/romarr:1.32.0` på port 6868. Service `romarr` bakom
+HTTPRoute `romarr-route` via `simons-gateway` svarar på
+`romarr.simonbrundin.com`. Containerporten heter `http`.
+
+Två saker i deploymenten är lätta att råka ta bort:
+
+- `enableServiceLinks: false` - annars injicerar Service `romarr`
+  `ROMARR_PORT=tcp://...`, vilket krockar med ROMarrs egen `ROMARR_PORT`
+  (portnummer) - samma fälla som `ROMM_PORT` i RomM.
+- `initContainers.fix-permissions` (busybox, `chown -R 1000:1000 /config`) -
+  nya Longhorn-PVC:er är root-ägda och podden kör som uid/gid 1000
+  (`PUID`/`PGID` ignoreras när `runAsUser` är satt).
+
+Probes går mot `/api/health` (oautentiserad, svarar `{"ok": true}`).
+
+## Lagring
+
+| Volym | Plats | Klass | Innehåll |
+| --- | --- | --- | --- |
+| `romarr-config` (1 Gi) | `/config` | `longhorn-single-replica` | `romarr.json` (inställningar, historik, API-nyckel, lösenordshash) + `rom-hub/` (plugins) |
+| `romm-library-v2` (50 Gi, RWX) | `/library` (`LIBRARY_PATH=/library/roms`) | `longhorn-media` | Samma volym som RomM ser på `/romm/library`; ROMarr skriver i `roms/{plattform}/` |
+| `romm-media` | `/media` | statisk NFS-PV mot `arr-stack-media-v2` | Nedladdningar, samma sökvägar som SABnzbd/qBittorrent (`/media/downloads/...`) |
+
+`romm-media` (`romarr-nfs.yaml`) binder samma Longhorn-export som Shelfmark
+(`arr-stack-media-nfs` i calibre-web-automated). Fällorna står i manifestet:
+`server` är share-managerns ClusterIP (`10.109.50.123`) och `path` är volymens
+UID (`/pvc-a1d92106-1c2e-4d98-854d-177843524d77`). Om Longhorn skapar om
+share-managern måste båda uppdateras.
+
+## Inloggning och nycklar
+
+ROMarr har egen inloggning (ingen OIDC/Gateway-SecurityPolicy). Lösenordet
+ligger som `ROMARR_PASSWORD` i `environments/prod/romm/romarr-secret.yaml`
+(SOPS-krypterad) och är satt i miljön så installationen är claimad från start
+(annars är `POST /api/v1/setup` öppen tills första besöket). API-nyckeln är
+`ROMARR_API_KEY` i samma secret och skickas som `X-Api-Key`:
+
+```bash
+KEY=$(SOPS_AGE_KEY_FILE=~/.config/sops-age/keys.txt \
+  sops -d environments/prod/romm/romarr-secret.yaml \
+  | python3 -c 'import sys,yaml;print(yaml.safe_load(sys.stdin)["stringData"]["ROMARR_API_KEY"])')
+curl -s -H "X-Api-Key: $KEY" https://romarr.simonbrundin.com/api/v1/system/status
+```
+
+Läggs lösenordet/nyckeln senare in i 1Password? Kopiera då värdet därifrån;
+secreten i git är källan.
+
+## Integrationer
+
+**Miljön seedar bara första starten.** Efter att `romarr.json` skrivits är
+inställningarna i UI:t (Settings) facit - ändra där, inte i deploymenten.
+
+| Tjänst | Konfig (romarr-deployment.yaml) | Not |
+| --- | --- | --- |
+| RomM (bibliotek) | `LIBRARY_KIND=romm`, `LIBRARY_URL=https://romm.simonbrundin.com`, `LIBRARY_PATH=/library/roms`, `LIBRARY_API_KEY` | ROMarr skriver filerna i delade volymen och ber RomM scanna via `POST /api/tasks/scan` (RomM 5.4+) |
+| Prowlarr | `PROWLARR_URL=http://prowlarr.arr-stack.svc.cluster.local:9696`, `PROWLARR_API_KEY` | Sökkälla: indexerarna som redan är konfigurerade i arr-stacken |
+| SABnzbd | `SABNZBD_URL=http://sabnzbd.arr-stack.svc.cluster.local:8080`, `SABNZBD_API_KEY`, kategori `romarr` | Nedladdning hamnar i `/media/downloads/romarr/...` |
+| qBittorrent | ej seedad (UI) | Settings → Download Clients: URL `http://qbittorrent.arr-stack.svc.cluster.local:8080`, inloggning från 1Password-posten `qBitTorrent`. Sparar i `/media/downloads` |
+
+RomM-token: en riktig `client_tokens`-rad för användaren `simonbrundin` med
+namnet `romarr` och scoperna `roms.read platforms.read collections.read
+tasks.run` skapades 2026-12-28 direkt i `client_tokens` (samma format som
+RomMs egen token-endpoint: `rmm_` + 64 hex, sha256-hashad i DB) eftersom
+admin-lösenordet inte fanns tillgängligt i miljön. Token syns och kan
+återkallas i RomMs UI/API; admin-lösenordet ändrades inte.
+
+ROM Hub-plugins (Archive.org, Homebrew Hub, ScummVM freeware, libretro
+content, Universal-DB m.fl. installeras av ROMarr själv vid första start) ligger
+i `/config/rom-hub`. Archive.org kräver inloggning för många filer: Hub →
+Plugins → Archive.org. DAT-filer (No-Intro/Redump) är inte monterade än; lägg
+en katalog med bara DAT-filer på en volym och sätt `DAT_PATH` (eller DAT
+directory under Settings → Media Management).
+
+## Deploy
+
+```bash
+cd ~/repos/homelab
+kustomize build environments/prod/romm > /dev/null
+
+git add environments/prod/romm docs/runbook
+git commit -m "..." && git push
+
+flux get kustomization homelab --context admin@cluster1
+flux reconcile kustomization homelab --with-source --context admin@cluster1
+kubectl --context admin@cluster1 -n romm get pvc,pods,svc,httproute
+kubectl --context admin@cluster1 -n romm logs deploy/romarr --tail=100
+```
+
+**Uppgradera ROMarr:** ändra `image:` i `romarr-deployment.yaml` till ny tagg
+(t.ex. `1.33.0`), merga till `main` och följ podden. Strategin är `Recreate`,
+så podden startar om och är tillfälligt otillgänglig.
+
+**Rollback:** sätt tillbaka föregående image-tagg eller `git revert`.
+
+## Felsökning
+
+- **Podden startar inte / fel port:** `enableServiceLinks: false` saknas.
+- **Inloggning nekas:** `ROMARR_PASSWORD` i `romarr-secret.yaml`; om
+  lösenordet ändrats i UI:t gäller UI-värdet (env ignoreras efter första
+  starten).
+- **Biblioteket otillgängligt / RomM-token 401/403:** kontrollera
+  `LIBRARY_*` i podden (`kubectl -n romm exec deploy/romarr -- env | grep
+  ^LIBRARY_`), att både RomM och ROMarr monterar `romm-library-v2` och att
+  `LIBRARY_PATH=/library/roms` matchar `/romm/library/roms`. Byte av token:
+  skapa client token i RomM (Profile → Client tokens) eller uppdatera
+  `LIBRARY_API_KEY` i UI:t (Settings → Libraries).
+- **Import hittar inte färdiga nedladdningar:** kontrollera att ROMarr ser
+  samma sökväg som klienten rapporterar (`/media/downloads`) och att
+  NFS-exportens ClusterIP/UID i `romarr-nfs.yaml` stämmer.
+- **Ingen sökträff:** Prowlarr-indexerare med rätt kategorier eller ROM
+  Hub-plugins (Hub → Plugins); Archive.org-login för låsta filer.

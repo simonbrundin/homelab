@@ -1,7 +1,7 @@
 # Runbook: homelab
 
 Self-hosted-homelab i `cluster1`: Jellyfin, *arr-stack, Immich, Calibre/Shelfmark,
-Stalwart, Thingport, RomM, Uptime Kuma med flera. Den här runbooken täcker
+Stalwart, Thingport, RomM/ROMarr, Uptime Kuma med flera. Den här runbooken täcker
 Flux-kustomizationen `homelab` (`environments/prod` i
 `github.com/simonbrundin/homelab`). Jellyfin har en egen Flux-kustomization och
 egen runbook - se [`jellyfin`](jellyfin.md).
@@ -29,6 +29,7 @@ homelab-rutterna har en Gateway-SecurityPolicy - apparna har egna inloggningar.
 | Uptime Kuma | `uptime-kuma` | <https://uptime.simonbrundin.com> | HelmRelease; dashboardens larmvy läser dess API |
 | Thingport | `thingport` | <https://thingport.simonbrundin.com> | frontend/backend/flaresolverr + `thingport-db` |
 | RomM | `romm` | <https://romm.simonbrundin.com> | Deployment + `romm-db` (CNPG), se [`romm.md`](romm.md) |
+| ROMarr | `romm` | <https://romarr.simonbrundin.com> | Spel-*arr som skriver i RomMs bibliotek, se [`romarr.md`](romarr.md) |
 | *arr-stack | `arr-stack` | `qbittorrent`, `sabnzbd`, `prowlarr`, `sonarr`, `radarr`, `bazarr` på `*.simonbrundin.com` | Deployment per app + `nzbnoob-caps-shim` |
 | Audiobookshelf | `arr-stack` | <https://audiobooks.simonbrundin.com> | Deployment + config/metadata-PVC |
 | Jellyfin | `arr-stack` | <https://tv.simonbrundin.com> | Egen Flux-kustomization `jellyfin`, se [`jellyfin.md`](jellyfin.md) |
@@ -50,9 +51,12 @@ homelab-rutterna har en Gateway-SecurityPolicy - apparna har egna inloggningar.
 - Appkonfiguration ligger på `longhorn-single-replica` (1 Gi-PVC:er).
 - `immich-library` 100 Gi (`longhorn`), `immich-valkey` 1 Gi;
   `thingport-storage-v2` 20 Gi (`longhorn`).
-- RomM: `romm-library` 50 Gi (`longhorn-media`), `romm-assets` 5 Gi
-  (`longhorn`), `romm-resources` 5 Gi, `romm-config` 1 Gi och `romm-redis`
-  1 Gi (`longhorn-single-replica`).
+- RomM/ROMarr: `romm-library-v2` 50 Gi (`longhorn-media`, RWX - delas av
+  RomM och ROMarr), `romarr-config` 1 Gi, `romm-assets` 5 Gi (`longhorn`),
+  `romm-resources` 5 Gi, `romm-config` 1 Gi och `romm-redis` 1 Gi
+  (`longhorn-single-replica`). ROMarr monterar även `arr-stack-media-v2`
+  som nedladdningskatalog över en statisk NFS-PV (`romm-media`, se
+  `environments/prod/romm/romarr-nfs.yaml` och [`romarr.md`](romarr.md)).
 - Övriga volymer och disker: se `infrastructure/docs/lagring.md` och
   `infrastructure/docs/add-disk-to-longhorn.md`.
 
@@ -117,7 +121,8 @@ Hemligheter är SOPS+age-krypterade (`ENC[...]` i `*.yaml` och `*.enc.yaml`) och
 dekrypteras av Flux med `sops-age`; den privata nyckeln ligger i 1Password.
 Exempel: `immich/database-secret.yaml`, `immich/db-backup.enc.yaml`,
 `thingport/secret.yaml`, `thingport/db-backup.enc.yaml`, `romm/secret.yaml`,
-`romm/db-backup-secret.yaml`, `stalwart/admin-secret.yaml`. Dekrypt:
+`romm/romarr-secret.yaml`, `romm/db-backup-secret.yaml`,
+`stalwart/admin-secret.yaml`. Dekrypt:
 
 ```bash
 sops --decrypt environments/prod/<fil>.yaml
