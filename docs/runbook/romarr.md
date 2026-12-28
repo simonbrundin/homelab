@@ -117,9 +117,12 @@ inställningarna i UI:t (Settings) facit - ändra där, inte i deploymenten.
   listar och räknar Prowlarrs indexers. Ta bort patchen när felet är fixat
   uppströms. Verifierat: 11 proxade indexers (8 torrent, 3 usenet).
 - **Usenet i Prowlarr:** de tre usenet-indexerna är NZBIndex, NzbNoob och
-  Usenet Crawler. NzbNoob och Usenet Crawler stoppas ofta av 429 (delvis från
-  andra *arr-appars sökningar) och NZBIndex saknar ROM-kategorier, så usenet
-  blir i praktiken oanvänt. NZBFinder-kontot i 1Password har en API-nyckel
+  Usenet Crawler. NzbNoob fungerar (caps 200) och har Console-kategorier
+  inklusive Switch - en testsökning på `Super Mario` gav bl.a.
+  `Super.Mario.Bros.Wonder.NSW-nogrp` (Console > Switch). Prowlarr stänger
+  dock av den tillfälligt vid 429 (t.ex. till 2026-12-28 22:34Z), delvis
+  från andra *arr-appars sökningar; samma gäller Usenet Crawler. NZBIndex
+  saknar ROM-kategorier. NZBFinder-kontot i 1Password har en API-nyckel
   (fältet `API key`), men den kostnadsfria kontotypen svarar `You need to be
   a premium member to use the API` redan på caps-anropet - därför är NZBFinder
   inte inlagt i Prowlarr. Dess caps saknar dessutom Console-kategorier (bara
