@@ -119,8 +119,11 @@ inställningarna i UI:t (Settings) facit - ändra där, inte i deploymenten.
 - **Usenet i Prowlarr:** de tre usenet-indexerna är NZBIndex, NzbNoob och
   Usenet Crawler. NzbNoob och Usenet Crawler stoppas ofta av 429 (delvis från
   andra *arr-appars sökningar) och NZBIndex saknar ROM-kategorier, så usenet
-  blir i praktiken oanvänt tills en fungerande ROM-kapabel usenet-indexer
-  läggs till (t.ex. NZBFinder-kontot i 1Password).
+  blir i praktiken oanvänt. NZBFinder-kontot i 1Password har en API-nyckel
+  (fältet `API key`), men den kostnadsfria kontotypen svarar `You need to be
+  a premium member to use the API` redan på caps-anropet - därför är NZBFinder
+  inte inlagt i Prowlarr. Dess caps saknar dessutom Console-kategorier (bara
+  Other/Movies/Audio/TV/XXX/Books).
 - **Wanted `hogwarts`:** har `additional_titles: ["Hogwarts Legacy"]` så
   titelmatchningen fungerar. Enda Switch-releasen (`Hogwarts Legacy (SWITCH)`
   på World-torrent) har 0 seeders och avvisas därför tills seeders finns.
