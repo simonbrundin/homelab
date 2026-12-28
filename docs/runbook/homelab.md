@@ -28,7 +28,7 @@ homelab-rutterna har en Gateway-SecurityPolicy - apparna har egna inloggningar.
 | Dispatcharr | `dispatcharr` | <https://dispatcharr.simonbrundin.com> | HelmRelease |
 | Uptime Kuma | `uptime-kuma` | <https://uptime.simonbrundin.com> | HelmRelease; dashboardens larmvy läser dess API |
 | Thingport | `thingport` | <https://thingport.simonbrundin.com> | frontend/backend/flaresolverr + `thingport-db` |
-| RomM | `romm` | <https://romm.simonbrundin.com> | Deployment + `romm-db` (CNPG), Zitadel OIDC, se [`romm.md`](romm.md) |
+| RomM | `romm` | <https://romm.simonbrundin.com> | Deployment + `romm-db` (CNPG), se [`romm.md`](romm.md) |
 | *arr-stack | `arr-stack` | `qbittorrent`, `sabnzbd`, `prowlarr`, `sonarr`, `radarr`, `bazarr` på `*.simonbrundin.com` | Deployment per app + `nzbnoob-caps-shim` |
 | Audiobookshelf | `arr-stack` | <https://audiobooks.simonbrundin.com> | Deployment + config/metadata-PVC |
 | Jellyfin | `arr-stack` | <https://tv.simonbrundin.com> | Egen Flux-kustomization `jellyfin`, se [`jellyfin.md`](jellyfin.md) |

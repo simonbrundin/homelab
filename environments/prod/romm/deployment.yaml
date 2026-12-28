@@ -104,35 +104,8 @@ spec:
                 secretKeyRef:
                   name: romm-secret
                   key: ROMM_AUTH_SECRET_KEY
-            # Zitadel OIDC (eget projekt "romm" med projektroller).
-            # Rollerna i Zitadel-projektet: admin -> RomM Admin, viewer -> User.
-            - name: OIDC_ENABLED
-              value: "true"
-            - name: OIDC_PROVIDER
-              value: zitadel
-            - name: OIDC_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: romm-secret
-                  key: OIDC_CLIENT_ID
-            - name: OIDC_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: romm-secret
-                  key: OIDC_CLIENT_SECRET
-            - name: OIDC_REDIRECT_URI
-              value: "https://romm.simonbrundin.com/api/oauth/openid"
-            - name: OIDC_SERVER_APPLICATION_URL
-              value: "https://auth.simonbrundin.com"
-            # Zitadels scope/claim för projektroller. RomM skickar värdet både
-            # som scope och läser det som claim; Zitadel levererar då en map med
-            # rollnycklar (admin/viewer).
-            - name: OIDC_CLAIM_ROLES
-              value: "urn:zitadel:iam:org:project:roles"
-            - name: OIDC_ROLE_ADMIN
-              value: "admin"
-            - name: OIDC_ROLE_VIEWER
-              value: "viewer"
+            # RomM använder sin egen inloggning (användarnamn/lösenord).
+            # Ingen OIDC-konfiguration - Zitadel-projektet är borttaget.
             # Gratis metadata-källor utan API-nyckel. Hasheous proxar IGDB-data
             # (titel, beskrivning, omslag); Playmatch är hash-baserad
             # community-matchning. Nyckelbundna providers (ScreenScraper, IGDB,

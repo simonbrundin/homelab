@@ -1,7 +1,6 @@
 # Runbook: RomM
 
-ROM-hanterare (spelbibliotek, metadata, inbyggd EmulatorJS) med Postgres och
-Zitadel-inloggning.
+ROM-hanterare (spelbibliotek, metadata, inbyggd EmulatorJS) med Postgres.
 
 | | |
 | --- | --- |
@@ -76,31 +75,14 @@ API-nyckel. Fler providers kräver konto/nyckel och kan läggas till senare i
 | SteamGridDB | `STEAMGRIDDB_API_KEY` |
 | RetroAchievements | `RETROACHIEVEMENTS_API_KEY` |
 
-## Inloggning (Zitadel OIDC)
+## Inloggning
 
-RomM har egen OIDC-klient i Zitadel-projektet `romm` (projectRoleCheck,
-projectRoleAssertion, hasProjectCheck):
-
-| Sak | Värde |
-| --- | --- |
-| Zitadel-projekt | `romm` (`405874663428720087`) |
-| Zitadel-app | `romm` (appId `405874869654259159`) |
-| Client ID | `405874869721368023` |
-| Redirect URI | `https://romm.simonbrundin.com/api/oauth/openid` |
-| Post-logout URI | `https://romm.simonbrundin.com/` |
-| Roller | `admin` -> RomM Admin, `viewer` -> RomM User |
-| Grants | `simonbrundin` har `admin` |
-
-Klient-ID/hemlighet, `ROMM_AUTH_SECRET_KEY` m.m. ligger i den SOPS-krypterade
-`environments/prod/romm/secret.yaml` (`romm-secret`). Deploymenten sätter
-`OIDC_CLAIM_ROLES=urn:zitadel:iam:org:project:roles`, `OIDC_ROLE_ADMIN=admin`
-och `OIDC_ROLE_VIEWER=viewer`.
-
-**Första inloggningen:** öppna <https://romm.simonbrundin.com> och kör
-setup-wizarden - skapa ett lokalt admin-konto (brytglas) med en annan e-post
-än din Zitadel-adress (eller tom e-post). Logga sedan in med Zitadel-knappen;
-`simonbrundin` blir Admin via projektrollen `admin`. Fler användare får
-`viewer`-rollen i Zitadel-projektet.
+RomM använder sin egen inloggning (användarnamn/lösenord) - ingen OIDC och
+ingen Gateway-SecurityPolicy. Första gången öppnar du
+<https://romm.simonbrundin.com> och kör setup-wizarden där du skapar första
+admin-kontot; fler användare skapas i RomMs användarvy.
+`ROMM_AUTH_SECRET_KEY` ligger i den SOPS-krypterade
+`environments/prod/romm/secret.yaml` (`romm-secret`).
 
 ## Deploy
 
@@ -144,10 +126,5 @@ blockbackup för PVC:erna.
   sedan scannas.
 - **OOMKilled vid stora scanningar:** höj `limits.memory` (3 Gi nu) eller
   stäng av hash-beräkning i scan-dialogen.
-- **OIDC-fel:** kontrollera redirect-URI:n i Zitadel-appen exakt
-  (`/api/oauth/openid`, ingen avslutande slash) och att användaren har roll i
-  Zitadel-projektet `romm`. Felsök i `logs deploy/romm` efter rader om
-  `OIDC callback rejected`.
-- **Ingen inloggning möjlig:** lokala kontot från setup-wizarden är
-  brytglas; OIDC-inställningarna sitter i `romm-secret`/deploymenten och kan
-  ändras utan att röra databasen.
+- **Inloggning:** RomM använder bara lokal inloggning (användarnamn/lösenord);
+  setup-wizarden skapar första admin-kontot. Ingen OIDC är konfigurerad.
