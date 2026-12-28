@@ -92,10 +92,12 @@ inställningarna i UI:t (Settings) facit - ändra där, inte i deploymenten.
   metadata-plugins `hasheous`, `libretro-database` och `libretro-thumbnails`.
   `switchfoil` är avstängd (kräver egen/auktoriserad Tinfoil-shop, inga
   källor satta).
-- **Archive.org:** `archive-org`-pluginets ZIP-listningar ger HTTP 403 utan
-  inloggning. Sätt konto via Hub → Plugins eller
-  `POST /api/v1/hub/archive-org/auth` med `{email,password}` (inget
-  Archive.org-konto finns i 1Password).
+- **Archive.org:** inloggning satt 2026-12-28 från 1Password-posten `Internet Archive`
+  (simonbrundin@gmail.com) via `POST /api/v1/hub/archive-org/auth` -
+  `archive_org_auth.configured: true`, error "". Verifierat: `archive-org`-sökning
+  `super mario world` på `snes` gav 11 träffar (t.ex. `Super Mario World (USA)` ur
+  `retro-roms-best-set`), `mario` på `snes` gav 15 träffar. Plattformslistan saknar
+  fortfarande `switch`.
 - **Switch-begränsningar:** ingen officiell Switch-DAT finns (No-Intro
   DAT-o-MATIC saknar Switch, libretro-database har bara metadata). Den
   inbyggda NSZ-konverteraren klarar `.nsz`→`.nsp`/`.ncz`→`.nca` nyckelfritt;
@@ -115,8 +117,10 @@ admin-lösenordet inte fanns tillgängligt i miljön. Token syns och kan
 
 ROM Hub-plugins (Archive.org, Homebrew Hub, ScummVM freeware, libretro
 content, Universal-DB m.fl. installerades via starter-pack) ligger
-i `/config/rom-hub`. Archive.org kräver inloggning för många filer: Hub →
-Plugins → Archive.org (inte konfigurerat än - användarens konto behövs).
+i `/config/rom-hub`. Archive.org-inloggningen är satt (1Password-posten
+`Internet Archive`, `archive_org_auth.configured: true`) och ZIP-listningar
+fungerar; kan ändras i Hub → Plugins → Archive.org eller via
+`POST /api/v1/hub/archive-org/auth`.
 
 DAT-filer: `romarr-dats` (2 Gi) monterad på `/dats` med `DAT_PATH=/dats`.
 Innehåll: **No-Intro Love Pack (DAT) 2026-12-28** (260 `.dat` under
