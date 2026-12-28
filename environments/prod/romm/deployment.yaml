@@ -109,15 +109,27 @@ spec:
                   key: ROMM_AUTH_SECRET_KEY
             # RomM använder sin egen inloggning (användarnamn/lösenord).
             # Ingen OIDC-konfiguration - Zitadel-projektet är borttaget.
-            # Gratis metadata-källor utan API-nyckel. Hasheous proxar IGDB-data
-            # (titel, beskrivning, omslag); Playmatch är hash-baserad
-            # community-matchning. Nyckelbundna providers (ScreenScraper, IGDB,
-            # SteamGridDB och RetroAchievements) kan läggas till senare i
-            # romm-secret.
+            # Bra metadata-källor. Hasheous proxar IGDB-data (titel,
+            # beskrivning, omslag) gratis; Playmatch är hash-baserad
+            # community-matchning. IGDB (Twitch-klienten "ROMarr IGDB -
+            # Simon") ger rikare metadata och katalogbläddring - nycklarna
+            # ligger i 1Password-posten "IGDB - ROMarr (Twitch)".
+            # ScreenScraper, SteamGridDB och RetroAchievements kräver egna
+            # konton och kan läggas till senare i romm-secret.
             - name: HASHEOUS_API_ENABLED
               value: "true"
             - name: PLAYMATCH_API_ENABLED
               value: "true"
+            - name: IGDB_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: romm-secret
+                  key: IGDB_CLIENT_ID
+            - name: IGDB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: romm-secret
+                  key: IGDB_CLIENT_SECRET
           resources:
             requests:
               cpu: 100m

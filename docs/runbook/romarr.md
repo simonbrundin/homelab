@@ -102,8 +102,12 @@ inställningarna i UI:t (Settings) facit - ändra där, inte i deploymenten.
   DAT-o-MATIC saknar Switch, libretro-database har bara metadata). Den
   inbyggda NSZ-konverteraren klarar `.nsz`→`.nsp`/`.ncz`→`.nca` nyckelfritt;
   extern `nsz` (saknas) och egen `prod.keys` (saknas) krävs bara för
-  komprimering `.nsp`→`.nsz`/`.xci`→`.xcz`. Metadata-katalogbläddring
-  (`discover_platform`) kräver IGDB- eller RAWG-API-nyckel, som inte finns.
+  komprimering `.nsp`→`.nsz`/`.xci`→`.xcz`.
+- **IGDB:** metadata-providern `IGDB` (id `30cc13037571`) är konfigurerad i
+  ROMarr med Twitch-appen "ROMarr IGDB - Simon" (klient-ID + klienthemlighet
+  i 1Password-posten `IGDB - ROMarr (Twitch)`). Verifierat: provider-test
+  `found Chrono Trigger -- the key works` och `discover_platform` för `snes`
+  returnerar speltitlar från IGDB; därmed fungerar katalogbläddringen.
 - **Wanted `hogwarts`:** har `additional_titles: ["Hogwarts Legacy"]` så
   titelmatchningen fungerar. Enda Switch-releasen (`Hogwarts Legacy (SWITCH)`
   på World-torrent) har 0 seeders och avvisas därför tills seeders finns.
