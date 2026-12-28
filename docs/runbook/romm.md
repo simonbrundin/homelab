@@ -84,6 +84,16 @@ admin-kontot; fler användare skapas i RomMs användarvy.
 `ROMM_AUTH_SECRET_KEY` ligger i den SOPS-krypterade
 `environments/prod/romm/secret.yaml` (`romm-secret`).
 
+Inloggningen sker med **användarnamn** (inte e-post) - adminkontot heter
+`simonbrundin`. E-posten används bara för aviseringar och återställning.
+SMTP är inte konfigurerat (`SMTP_HOST`/`SMTP_FROM` saknas), så
+`POST /api/forgot-password` skickar inget mejl utan skriver i stället
+återställningslänken (giltig i 10 minuter, engångs) i loggen:
+
+```bash
+kubectl --context admin@cluster1 -n romm logs deploy/romm | grep "Reset link:"
+```
+
 ## Deploy
 
 ```bash
