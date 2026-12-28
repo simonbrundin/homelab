@@ -75,6 +75,37 @@ inställningarna i UI:t (Settings) facit - ändra där, inte i deploymenten.
 | qBittorrent | `QBITTORRENT_URL=http://qbittorrent.arr-stack.svc.cluster.local:8080`, `QBITTORRENT_API_KEY` (qBittorrent 5.2+ WebUI-nyckel, `qbt_...`) | API-nyckeln satt i `[WebUI] APIKey` i qBittorrents `qBittorrent.conf` (qBittorrent-processen omstartad, lösenordet orört) och i `romarr-secret`; rotera i qBittorrents WebUI (Tools → Options → WebUI) och uppdatera secreten/ROMarr |
 | Chat Agent (AI) | `ROMARR_CHAT_OPENAI_URLS=http://agentgateway-proxy.agentgateway-system:80/v1` | Provider `openai` (OpenAI-kompatibel), bas-URL interna agentgateway-servicen (publika hosten är OIDC-skyddad), modell `deepseek/deepseek-v4.1-flash`, API-nyckel tom - leverantörsnyckeln ligger i agentgateway. Anpassade bas-URL:er måste stå i `ROMARR_CHAT_OPENAI_URLS` för att kunna sparas. Konfig i UI:t (Hub → Chat Agent) eller `POST /api/v1/chat/config`; `max_steps=16`, `max_tokens=8192`, `token_budget=200000` (höjt från default 8/1024/16000 så reasoning + verktygssteg inte slår i taket) |
 
+## Källor, plugins och kända luckor (2026-12-28)
+
+- **Prowlarr-indexers** (manuellt i Prowlarrs PVC, inte Git): förutom
+  LinuxTracker/NZBIndex/NzbNoob/Usenet Crawler är nu The Pirate Bay,
+  LimeTorrents, TorrentDownload, BlueRoms, Catorrent, World-torrent och
+  kickasstorrents.ws tillagda. **BlueRoms** är huvudkällan för Switch-spel
+  (`Mario Kart 8 Deluxe - Nintendo Switch` accepterad, score 72); övriga ger
+  bredare utbud. Fler publika kandidater blockerades av Cloudflare (1337x,
+  Uindex, Torrenttip, ExtraTorrent.st, kickasstorrents.to, MegaPeer, Anidex).
+- **ROM Hub-plugins** (Hub → Plugins): startpaketet (`archive-org`, `homebrew`,
+  `libretro-content`, `scummvm-freeware`, `universal-db`) plus
+  `minerva-archive` (collection-torrents, No-Intro/retro; för Switch finns
+  bara TOSEC-PIX-artwork som ROMarr korrekt refuserar), `gamebrew` och
+  `hb-app-store` (Switch-homebrew, t.ex. `MarioBrosNX`), samt nyckelfria
+  metadata-plugins `hasheous`, `libretro-database` och `libretro-thumbnails`.
+  `switchfoil` är avstängd (kräver egen/auktoriserad Tinfoil-shop, inga
+  källor satta).
+- **Archive.org:** `archive-org`-pluginets ZIP-listningar ger HTTP 403 utan
+  inloggning. Sätt konto via Hub → Plugins eller
+  `POST /api/v1/hub/archive-org/auth` med `{email,password}` (inget
+  Archive.org-konto finns i 1Password).
+- **Switch-begränsningar:** ingen officiell Switch-DAT finns (No-Intro
+  DAT-o-MATIC saknar Switch, libretro-database har bara metadata). Den
+  inbyggda NSZ-konverteraren klarar `.nsz`→`.nsp`/`.ncz`→`.nca` nyckelfritt;
+  extern `nsz` (saknas) och egen `prod.keys` (saknas) krävs bara för
+  komprimering `.nsp`→`.nsz`/`.xci`→`.xcz`. Metadata-katalogbläddring
+  (`discover_platform`) kräver IGDB- eller RAWG-API-nyckel, som inte finns.
+- **Wanted `hogwarts`:** har `additional_titles: ["Hogwarts Legacy"]` så
+  titelmatchningen fungerar. Enda Switch-releasen (`Hogwarts Legacy (SWITCH)`
+  på World-torrent) har 0 seeders och avvisas därför tills seeders finns.
+
 RomM-token: en riktig `client_tokens`-rad för användaren `simonbrundin` med
 namnet `romarr` och scoperna `roms.read platforms.read collections.read
 tasks.run` skapades 2026-12-28 direkt i `client_tokens` (samma format som
