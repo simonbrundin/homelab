@@ -38,7 +38,9 @@ spec:
           command:
             - sh
             - -c
-            - chown -R 1000:1000 /romm/library /romm/resources \
+            - |
+              chown -R 1000:1000 \
+                /romm/library /romm/resources \
                 /romm/assets /romm/config /redis-data
           securityContext:
             runAsUser: 0
