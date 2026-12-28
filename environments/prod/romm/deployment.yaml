@@ -115,9 +115,10 @@ spec:
             # Simon") ger rikare metadata och katalogbläddring - nycklarna
             # ligger i 1Password-posten "IGDB - ROMarr (Twitch)".
             # ScreenScraper använder RomMs inbyggda dev-nycklar och kontot
-            # i 1Password-posten "SCREENSCRAPER". SteamGridDB och
-            # RetroAchievements kräver egna nycklar och kan läggas till
-            # senare i romm-secret.
+            # i 1Password-posten "SCREENSCRAPER". RetroAchievements-nyckeln
+            # ligger i 1Password-posten "RetroAchievements" (fältet API key).
+            # SteamGridDB kräver egen nyckel och kan läggas till senare i
+            # romm-secret.
             - name: HASHEOUS_API_ENABLED
               value: "true"
             - name: PLAYMATCH_API_ENABLED
@@ -142,6 +143,11 @@ spec:
                 secretKeyRef:
                   name: romm-secret
                   key: SCREENSCRAPER_PASSWORD
+            - name: RETROACHIEVEMENTS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: romm-secret
+                  key: RETROACHIEVEMENTS_API_KEY
           resources:
             requests:
               cpu: 100m

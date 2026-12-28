@@ -70,19 +70,20 @@ Flux inte försöker krympa tillbaka den (PVC kan inte krympa).
 
 `HASHEOUS_API_ENABLED=true` (gratis, proxyar IGDB: titel, beskrivning, omslag),
 `PLAYMATCH_API_ENABLED=true` (gratis community-hashmatchning), IGDB
-(`IGDB_CLIENT_ID`/`IGDB_CLIENT_SECRET`) och ScreenScraper
+(`IGDB_CLIENT_ID`/`IGDB_CLIENT_SECRET`), ScreenScraper
 (`SCREENSCRAPER_USER`/`SCREENSCRAPER_PASSWORD`, RomMs inbyggda dev-nycklar
-används) är på. IGDB-nycklarna kommer från Twitch Developer-appen "ROMarr
-IGDB - Simon" och ligger i 1Password-posten `IGDB - ROMarr (Twitch)`
-(username = klient-ID, credential = klienthemlighet). ScreenScraper-kontot
-ligger i 1Password-posten `SCREENSCRAPER`. Alla fyra värden är lagrade i
-`romm-secret`. Fler providers kräver egna nycklar och kan läggas till senare
-i `romm-secret` + env i `deployment.yaml`:
+används) och RetroAchievements (`RETROACHIEVEMENTS_API_KEY`) är på.
+IGDB-nycklarna kommer från Twitch Developer-appen "ROMarr IGDB - Simon" och
+ligger i 1Password-posten `IGDB - ROMarr (Twitch)` (username = klient-ID,
+credential = klienthemlighet). ScreenScraper-kontot ligger i 1Password-posten
+`SCREENSCRAPER` och RetroAchievements-nyckeln i `RetroAchievements` (fältet
+`API key`; kontot heter `simonbrundin`). Alla värden är lagrade i
+`romm-secret`. SteamGridDB kräver egen nyckel och kan läggas till senare i
+`romm-secret` + env i `deployment.yaml`:
 
 | Provider | Env |
 | --- | --- |
 | SteamGridDB | `STEAMGRIDDB_API_KEY` |
-| RetroAchievements | `RETROACHIEVEMENTS_API_KEY` |
 
 ## Inloggning
 
