@@ -50,6 +50,7 @@ extern Redis behövs.
 | `romm-resources` (5 Gi) | `/romm/resources` | `longhorn-single-replica` | Omslag/artwork från metadata-källor |
 | `romm-config` (1 Gi) | `/romm/config` | `longhorn-single-replica` | `config.yml` |
 | `romm-redis` (1 Gi) | `/redis-data` | `longhorn-single-replica` | Intern Valkey |
+| `romm-streaming-config` (10 Gi) | `/config` (webstation) | `longhorn` | BIOS, emulatorinställningar och temporära sparningar för PCSX2/webstation |
 
 Utöver `romm-library-v2` (RWX, monteras även av ROMarr) är volymerna RWO -
 podden kör en replika i taget. `romm-library-v2` ersatte `romm-library`
@@ -84,6 +85,67 @@ credential = klienthemlighet). ScreenScraper-kontot ligger i 1Password-posten
 | Provider | Env |
 | --- | --- |
 | SteamGridDB | `STEAMGRIDDB_API_KEY` |
+
+## Streaming (PS2)
+
+RomMs EmulatorJS-integration i 5.5.2 har ingen PS2-core
+(`IGDB`/`ps2` saknas i `EJS_CORES`). PS2 spelas därför via **Emulator
+Streaming**: deploymenten `romm-streaming` kör
+`ghcr.io/romm-streaming/romm-webstation:v0.18.0` (webstation + Selkies +
+romm-broker) med PCSX2 på worker-9 (amd64) och strömmar skärmen till webbläsaren.
+
+| | |
+| --- | --- |
+| Manifests | `environments/prod/romm/streaming-*.yaml` |
+| Container | `romm-streaming` (1 replika, `Recreate`, amd64/worker-9) |
+| Route | `https://romm.simonbrundin.com/streaming/` (samma origin som RomM) |
+| Broker | `http://romm-streaming.romm.svc.cluster.local:3000` |
+
+Viktiga saker:
+
+- **Ingen GPU på worker-9:** Talos saknar i915 (endast simple-framebuffer),
+så `AUTO_GPU=false` och programvarurendering används. PCSX2 kan bli långsamt
+eller behöva software-renderer; kontrollera i containerloggen (`GPU: none
+here`, `Renderer: software`).
+- **Bara en session åt gången** (en katalog `/config` och en display).
+- **BasicAuth på `/streaming`:** `streaming-route.yaml` + SecurityPolicy
+`romm-streaming-basic-auth` skyddar webstation-desktopens root-terminal.
+Inloggningen är samma som RomMs (`simonbrundin` + lösenordet i 1Password-posten
+`RomM`); hashen ligger SOPS-krypterad i `streaming-auth-secret.yaml`.
+RomMs server-till-broker-anrop går direkt till Service och passerar inte BasicAuth.
+- **Config.yml (PVC `romm-config`):** streamingblocket är tillagt live och
+ligger inte i Git. Om PVC:n återskapas måste det läggas till igen:
+
+```yaml
+streaming:
+  enabled: true
+  containers:
+    - protocol: webstation
+      host: /streaming
+      broker_host: http://romm-streaming.romm.svc.cluster.local:3000
+      subfolder: /streaming
+      label: Webstation
+      platforms:
+        ps2:
+          emulator: pcsx2
+          label: PCSX2
+```
+
+  `broker_secret` utelämnas medvetet: RomM använder env
+  `STREAMING_BROKER_SECRET` (i `romm-secret`) som matchar webstations
+  `BROKER_SECRET`.
+- **BIOS krävs for PCSX2:** lägg en laglig PS2-BIOS-dump i
+`/romm/library/bios/ps2/` (eller ladda upp via RomMs firmwarehantering under
+PS2-plattformen). `FIRMWARE_FALLBACK_DIRS=library/bios/{platform}` gör att
+brokern kopierar BIOS till PCSX2 före launch. Utan BIOS startar inte PCSX2.
+- **Första gången:** öppna en desktop-session via RomM (Administration →
+Streaming → Open desktop), starta PCSX2 och slutför setup-wizarden (BIOS,
+SDL-kontroller, renderer) en gång. Sedan startar PS2-spel med Play-knappen.
+- Verifierat: `GET /streaming/api/health` svarar `200 {"status":"ok"}` med
+BasicAuth (401 utan), och RomMs `/api/streaming/config` visar `ps2` →
+`emulator: pcsx2`, `host: /streaming`.
+- **Bildstorlek:** webstation-imagen är flera GB; första pullen på worker-9
+tar några minuter.
 
 ## Inloggning
 
