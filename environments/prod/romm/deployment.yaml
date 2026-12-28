@@ -114,8 +114,10 @@ spec:
             # community-matchning. IGDB (Twitch-klienten "ROMarr IGDB -
             # Simon") ger rikare metadata och katalogbläddring - nycklarna
             # ligger i 1Password-posten "IGDB - ROMarr (Twitch)".
-            # ScreenScraper, SteamGridDB och RetroAchievements kräver egna
-            # konton och kan läggas till senare i romm-secret.
+            # ScreenScraper använder RomMs inbyggda dev-nycklar och kontot
+            # i 1Password-posten "SCREENSCRAPER". SteamGridDB och
+            # RetroAchievements kräver egna nycklar och kan läggas till
+            # senare i romm-secret.
             - name: HASHEOUS_API_ENABLED
               value: "true"
             - name: PLAYMATCH_API_ENABLED
@@ -130,6 +132,16 @@ spec:
                 secretKeyRef:
                   name: romm-secret
                   key: IGDB_CLIENT_SECRET
+            - name: SCREENSCRAPER_USER
+              valueFrom:
+                secretKeyRef:
+                  name: romm-secret
+                  key: SCREENSCRAPER_USER
+            - name: SCREENSCRAPER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: romm-secret
+                  key: SCREENSCRAPER_PASSWORD
           resources:
             requests:
               cpu: 100m
