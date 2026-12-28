@@ -46,6 +46,28 @@ spec:
               mountPath: /config
             - name: dats
               mountPath: /dats
+        # ROMarr 1.32.0:s chattverktyg rapporterar bara Prowlarr-raden i
+        # settings.indexers (1) som antal indexers i stället för Prowlarrs
+        # proxade indexers. Patcha chat_agent.py tills felet är fixat
+        # uppströms; skriptet lämnar filen orörd om ankarena inte matchar.
+        - name: patch-chat-agent
+          image: ghcr.io/blizzhacker/romarr:1.32.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              cp /app/romarr/chat_agent.py /patch/chat_agent.py
+              python3 /script/patch_chat_agent.py
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: chat-agent-script
+              mountPath: /script
+            - name: chat-agent-patch
+              mountPath: /patch
       containers:
         - name: romarr
           # Pinnad version (v1.32.0, 2026-12-27). Tags = 1.32.0, latest,
@@ -167,7 +189,16 @@ spec:
             # (/media/downloads, /media/downloads/incomplete).
             - name: media
               mountPath: /media
+            - name: chat-agent-patch
+              mountPath: /app/romarr/chat_agent.py
+              subPath: chat_agent.py
+              readOnly: true
       volumes:
+        - name: chat-agent-script
+          configMap:
+            name: romarr-chat-agent-patch
+        - name: chat-agent-patch
+          emptyDir: {}
         - name: config
           persistentVolumeClaim:
             claimName: romarr-config

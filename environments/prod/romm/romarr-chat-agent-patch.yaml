@@ -1,0 +1,100 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: romarr-chat-agent-patch
+  namespace: romm
+data:
+  patch_chat_agent.py: |
+    import os
+    from pathlib import Path
+
+    path = Path(os.environ.get("CHAT_AGENT_PATH", "/patch/chat_agent.py"))
+    source = path.read_text(encoding="utf-8")
+
+    HELPER = '''def _prowlarr_indexers(service):
+        """Prowlarr's proxied indexers, or [] when Prowlarr is not connected."""
+        prowlarr = getattr(service, "prowlarr", None)
+        if prowlarr is None or not hasattr(prowlarr, "indexers"):
+            return []
+        try:
+            rows = prowlarr.indexers()
+        except Exception:
+            return []
+        out = []
+        for row in rows if isinstance(rows, list) else []:
+            if not isinstance(row, dict):
+                continue
+            out.append({
+                "id": row.get("id"),
+                "name": str(row.get("name") or ""),
+                "protocol": str(row.get("protocol") or ""),
+                "enable": bool(row.get("enable", False)),
+            })
+        return out
+
+
+    '''
+
+    AUDIT_FN = "def _setup_audit(service, args, user):"
+    AUDIT_INDEXERS = '    indexers = setup.get("indexers") or []\n'
+    AUDIT_EXTRA = (
+        '    proxied_indexers = (_prowlarr_indexers(service)\n'
+        '                        if health.get("prowlarr") else [])\n'
+        '    enabled_proxied = [row for row in proxied_indexers\n'
+        '                       if row.get("enable")]\n'
+        '    direct_indexers = [row for row in indexers\n'
+        '                       if row.get("type") != "prowlarr"\n'
+        '                       and row.get("enabled", True)]\n'
+        '    searchable_indexers = (len(direct_indexers)\n'
+        '                           + len(enabled_proxied))\n'
+    )
+    AUDIT_COUNT = (
+        '        "indexers_count": len(indexers),\n'
+        '        "prowlarr_connected": bool(health.get("prowlarr")),\n'
+    )
+    AUDIT_COUNT_NEW = (
+        '        "indexer_connectors_count": len(indexers),\n'
+        '        "indexers_count": searchable_indexers,\n'
+        '        "prowlarr_indexers_count": len(enabled_proxied),\n'
+        '        "prowlarr_indexers":\n'
+        '            [row["name"] for row in enabled_proxied][:50],\n'
+        '        "prowlarr_connected": bool(health.get("prowlarr")),\n'
+    )
+
+    LIST_FN = "def _list_clients_and_indexers(service, args, user):"
+    LIST_RETURN = (
+        '    return {\n'
+        '        "clients": clients,\n'
+        '        "indexers": indexers,\n'
+        '        "prowlarr_connected": bool(health.get("prowlarr")),\n'
+        '    }\n'
+    )
+    LIST_RETURN_NEW = (
+        '    proxied_indexers = (_prowlarr_indexers(service)\n'
+        '                        if health.get("prowlarr") else [])\n'
+        '    return {\n'
+        '        "clients": clients,\n'
+        '        "indexers": indexers,\n'
+        '        "prowlarr_indexers": proxied_indexers,\n'
+        '        "prowlarr_indexers_count": len(\n'
+        '            [row for row in proxied_indexers if row.get("enable")]),\n'
+        '        "prowlarr_connected": bool(health.get("prowlarr")),\n'
+        '    }\n'
+    )
+
+    anchors = [AUDIT_FN, AUDIT_INDEXERS, AUDIT_COUNT, LIST_FN, LIST_RETURN]
+
+    if "def _prowlarr_indexers(service):" in source:
+        print("chat_agent patch already applied")
+    else:
+        missing = [a for a in anchors if source.count(a) != 1]
+        if missing:
+            print("chat_agent patch skipped: anchors not unique")
+        else:
+            source = source.replace(AUDIT_FN, HELPER + AUDIT_FN, 1)
+            source = source.replace(
+                AUDIT_INDEXERS, AUDIT_INDEXERS + AUDIT_EXTRA, 1)
+            source = source.replace(AUDIT_COUNT, AUDIT_COUNT_NEW, 1)
+            source = source.replace(LIST_RETURN, LIST_RETURN_NEW, 1)
+            path.write_text(source, encoding="utf-8")
+            print("chat_agent patched")

@@ -8,6 +8,7 @@ resources:
   - romarr-nfs.yaml
   - secret.yaml
   - romarr-secret.yaml
+  - romarr-chat-agent-patch.yaml
   - db-backup-secret.yaml
   - database.yaml
   - db-backup.yaml
