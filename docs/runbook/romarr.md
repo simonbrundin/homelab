@@ -72,7 +72,7 @@ inställningarna i UI:t (Settings) facit - ändra där, inte i deploymenten.
 | Prowlarr | `PROWLARR_URL=http://prowlarr.arr-stack.svc.cluster.local:9696`, `PROWLARR_API_KEY` | Sökkälla: indexerarna som redan är konfigurerade i arr-stacken |
 | SABnzbd | `SABNZBD_URL=http://sabnzbd.arr-stack.svc.cluster.local:8080`, `SABNZBD_API_KEY`, kategori `romarr` | Nedladdning hamnar i `/media/downloads/romarr/...` |
 | qBittorrent | ej seedad (UI) | Settings → Download Clients: URL `http://qbittorrent.arr-stack.svc.cluster.local:8080`, inloggning från 1Password-posten `qBitTorrent`. Sparar i `/media/downloads` |
-| Chat Agent (AI) | `ROMARR_CHAT_OPENAI_URLS=http://agentgateway-proxy.agentgateway-system:80/v1` | Provider `openai` (OpenAI-kompatibel), bas-URL interna agentgateway-servicen (publika hosten är OIDC-skyddad), modell `deepseek/deepseek-v4.1-flash`, API-nyckel tom - leverantörsnyckeln ligger i agentgateway. Anpassade bas-URL:er måste stå i `ROMARR_CHAT_OPENAI_URLS` för att kunna sparas. Konfig i UI:t (Hub → Chat Agent) eller `POST /api/v1/chat/config`; `max_tokens=8192`, `token_budget=200000` (höjt från default 1024/16000 så reasoning + verktygssteg inte slår i taket) |
+| Chat Agent (AI) | `ROMARR_CHAT_OPENAI_URLS=http://agentgateway-proxy.agentgateway-system:80/v1` | Provider `openai` (OpenAI-kompatibel), bas-URL interna agentgateway-servicen (publika hosten är OIDC-skyddad), modell `deepseek/deepseek-v4.1-flash`, API-nyckel tom - leverantörsnyckeln ligger i agentgateway. Anpassade bas-URL:er måste stå i `ROMARR_CHAT_OPENAI_URLS` för att kunna sparas. Konfig i UI:t (Hub → Chat Agent) eller `POST /api/v1/chat/config`; `max_steps=16`, `max_tokens=8192`, `token_budget=200000` (höjt från default 8/1024/16000 så reasoning + verktygssteg inte slår i taket) |
 
 RomM-token: en riktig `client_tokens`-rad för användaren `simonbrundin` med
 namnet `romarr` och scoperna `roms.read platforms.read collections.read
@@ -124,6 +124,7 @@ så podden startar om och är tillfälligt otillgänglig.
 - **Import hittar inte färdiga nedladdningar:** kontrollera att ROMarr ser
   samma sökväg som klienten rapporterar (`/media/downloads`) och att
   NFS-exportens ClusterIP/UID i `romarr-nfs.yaml` stämmer.
+- **"Stopped after 8 steps; ask a narrower question...":** modellen hann inte bli klar inom default max_steps (8) - höj `max_steps` (max 16) i Hub → Chat Agent / `POST /api/v1/chat/config`. Långa pågående chattrådar gör varje steg dyrare; om `token_budget` (max 200000) ändå slår i taket, börja en ny chatt eller ställ en smalare fråga.
 - **"Stopped: the token budget (...) is used up":** systemprompt + 46 verktygsdefinitioner (~4-5k tokens) räknas som `total_tokens` vid varje modellsteg, så defaults (16000) tar slut efter 1-2 verktygsanrop med en reasoning-modell. Höj `token_budget` (max 200000) och `max_tokens` (max 8192) i Hub → Chat Agent eller via `POST /api/v1/chat/config` (sparas i `/config/romarr.json`, inte i deploymenten).
 - **Ingen sökträff:** Prowlarr-indexerare med rätt kategorier eller ROM
   Hub-plugins (Hub → Plugins); Archive.org-login för låsta filer.
