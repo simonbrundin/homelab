@@ -150,17 +150,16 @@ spec:
               cpu: "2"
               memory: 3Gi
           # Första starten kör databasmigreringar - låt den ta upp till 10 min
-          # innan liveness börjar döda podden. /api/heartbeat/live rör inte DB;
-          # readiness använder /api/heartbeat som gör det.
+          # innan liveness börjar döda podden. RomM 5.5.2 har ingen separat
+          # /api/heartbeat/live (den kom senare), så startup/liveness mäter
+          # porten och readiness använder /api/heartbeat som rör DB.
           startupProbe:
-            httpGet:
-              path: /api/heartbeat/live
+            tcpSocket:
               port: http
             periodSeconds: 10
             failureThreshold: 60
           livenessProbe:
-            httpGet:
-              path: /api/heartbeat/live
+            tcpSocket:
               port: http
             periodSeconds: 30
           readinessProbe:
