@@ -1,0 +1,122 @@
+# Webstation + romm-broker för server-side emulering med PCSX2 (PS2), som
+# strömmas till webbläsaren via Selkies. Krävs för PS2 eftersom RomMs
+# EmulatorJS-integration inte har någon PS2-core i 5.5.2.
+#
+# - Endast amd64 (bara worker-9). Ingen /dev/dri finns på worker-9 (Talos
+#   saknar i915), så AUTO_GPU=false och programvarurendering används.
+# - Biblioteket monteras read-only på samma sökväg (/romm/library) som i
+#   RomM-podden, så ROM-paths som RomM skickar fungerar direkt.
+# - FIRMWARE_FALLBACK_DIRS låter brokern hämta BIOS från /romm/library/bios/ps2
+#   eftersom RomM 5.5.2 inte skickar firmwarelistan ännu.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romm-streaming
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romm-streaming
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: romm-streaming
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: romm-streaming
+    spec:
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      securityContext:
+        fsGroup: 1000
+      initContainers:
+        - name: fix-permissions
+          image: busybox:1.37
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              chown -R 1000:1000 /config
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      containers:
+        - name: webstation
+          image: ghcr.io/romm-streaming/romm-webstation:v0.18.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: Europe/Stockholm
+            # Matchar streaming.containers[].subfolder i RomMs config.yml och
+            # HTTPRoutens path /streaming. Prefixet får inte strippas av proxyn.
+            - name: SUBFOLDER
+              value: /streaming/
+            - name: BROKER_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: romm-secret
+                  key: STREAMING_BROKER_SECRET
+            - name: FIRMWARE_FALLBACK_DIRS
+              value: "library/bios/{platform}"
+            - name: AUTO_GPU
+              value: "false"
+          resources:
+            requests:
+              cpu: 300m
+              memory: 2Gi
+            limits:
+              cpu: "6"
+              memory: 10Gi
+          startupProbe:
+            httpGet:
+              path: /streaming/api/health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /streaming/api/health
+              port: http
+            periodSeconds: 15
+            failureThreshold: 4
+          livenessProbe:
+            httpGet:
+              path: /streaming/api/health
+              port: http
+            periodSeconds: 30
+            failureThreshold: 4
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: library
+              mountPath: /romm/library
+              readOnly: true
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: romm-streaming-config
+        - name: library
+          persistentVolumeClaim:
+            claimName: romm-library-v2
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi

@@ -1,0 +1,23 @@
+# Skyddar /streaming (webstation-desktop med terminal/sudo) med HTTP
+# BasicAuth - samma inloggning som RomM (användarnamn simonbrundin +
+# lösenordet i 1Password-posten RomM). Hash lagras i SOPS-secreten
+# romm-streaming-auth. RomMs server-till-broker-anrop går direkt mot
+# Service och passerar inte denna policy.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: romm-streaming-basic-auth
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romm-streaming
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: romm-streaming-route
+  basicAuth:
+    users:
+      group: ""
+      kind: Secret
+      name: romm-streaming-auth
+      namespace: romm

@@ -1,0 +1,17 @@
+# Konfigurationshem för webstation (BIOS, emulatorinställningar, sparningar).
+# RomM synkar saves/states till sitt bibliotek, men image:n behöver en
+# beständig /config för BIOS och setup.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-streaming-config
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romm-streaming
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 10Gi

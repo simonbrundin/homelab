@@ -107,6 +107,13 @@ spec:
                 secretKeyRef:
                   name: romm-secret
                   key: ROMM_AUTH_SECRET_KEY
+            # Delad hemlighet med romm-streaming (BROKER_SECRET) för
+            # webstation-brokerns livscykel-API.
+            - name: STREAMING_BROKER_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: romm-secret
+                  key: STREAMING_BROKER_SECRET
             # RomM använder sin egen inloggning (användarnamn/lösenord).
             # Ingen OIDC-konfiguration - Zitadel-projektet är borttaget.
             # Bra metadata-källor. Hasheous proxar IGDB-data (titel,

@@ -8,13 +8,19 @@ resources:
   - romarr-nfs.yaml
   - secret.yaml
   - romarr-secret.yaml
+  - streaming-auth-secret.yaml
   - romarr-chat-agent-patch.yaml
   - db-backup-secret.yaml
   - database.yaml
   - db-backup.yaml
   - deployment.yaml
   - romarr-deployment.yaml
+  - streaming-pvc.yaml
+  - streaming-deployment.yaml
   - service.yaml
   - romarr-service.yaml
+  - streaming-service.yaml
   - http-route.yaml
   - romarr-http-route.yaml
+  - streaming-route.yaml
+  - streaming-auth-security-policy.yaml
