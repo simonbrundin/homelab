@@ -28,6 +28,11 @@ Två saker i deploymenten är nödvändiga och lätta att råka ta bort:
 - `initContainers.fix-permissions` (busybox, `chown -R 1000:1000`) - RomMs
   tjänster kör som uid/gid 1000 och nya Longhorn-volymer är root-ägda.
 
+Probes: RomM 5.5.2 har bara `/api/heartbeat` (inte `/api/heartbeat/live` som
+finns i nyare versioner - den ger 404 och podden blir aldrig Ready).
+Startup/liveness mäter därför TCP på porten och readiness frågar
+`/api/heartbeat`.
+
 ## Lagring och databas
 
 RomM använder PostgreSQL (`ROMM_DB_DRIVER=postgresql`) på CNPG-klustret
