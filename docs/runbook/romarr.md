@@ -72,6 +72,7 @@ inställningarna i UI:t (Settings) facit - ändra där, inte i deploymenten.
 | Prowlarr | `PROWLARR_URL=http://prowlarr.arr-stack.svc.cluster.local:9696`, `PROWLARR_API_KEY` | Sökkälla: indexerarna som redan är konfigurerade i arr-stacken |
 | SABnzbd | `SABNZBD_URL=http://sabnzbd.arr-stack.svc.cluster.local:8080`, `SABNZBD_API_KEY`, kategori `romarr` | Nedladdning hamnar i `/media/downloads/romarr/...` |
 | qBittorrent | ej seedad (UI) | Settings → Download Clients: URL `http://qbittorrent.arr-stack.svc.cluster.local:8080`, inloggning från 1Password-posten `qBitTorrent`. Sparar i `/media/downloads` |
+| Chat Agent (AI) | `ROMARR_CHAT_OPENAI_URLS=http://agentgateway-proxy.agentgateway-system:80/v1` | Provider `openai` (OpenAI-kompatibel), bas-URL interna agentgateway-servicen (publika hosten är OIDC-skyddad), modell `deepseek/deepseek-v4.1-flash`, API-nyckel tom - leverantörsnyckeln ligger i agentgateway. Anpassade bas-URL:er måste stå i `ROMARR_CHAT_OPENAI_URLS` för att kunna sparas. Konfig i UI:t (Hub → Chat Agent) eller `POST /api/v1/chat/config` |
 
 RomM-token: en riktig `client_tokens`-rad för användaren `simonbrundin` med
 namnet `romarr` och scoperna `roms.read platforms.read collections.read

@@ -113,6 +113,12 @@ spec:
                 secretKeyRef:
                   name: romarr-secret
                   key: SABNZBD_API_KEY
+            # Chat Agent (AI) via klustrets agentgateway (OpenAI-kompatibelt,
+            # /v1). Intern service i agentgateway-system - den publika hosten
+            # är OIDC-skyddad (302 till Zitadel). Anpassade bas-URL:er måste
+            # godkännas här innan de kan sparas i Hub > Chat Agent.
+            - name: ROMARR_CHAT_OPENAI_URLS
+              value: "http://agentgateway-proxy.agentgateway-system:80/v1"
           resources:
             requests:
               cpu: 100m
