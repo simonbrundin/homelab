@@ -108,6 +108,19 @@ inställningarna i UI:t (Settings) facit - ändra där, inte i deploymenten.
   i 1Password-posten `IGDB - ROMarr (Twitch)`). Verifierat: provider-test
   `found Chrono Trigger -- the key works` och `discover_platform` för `snes`
   returnerar speltitlar från IGDB; därmed fungerar katalogbläddringen.
+- **Chat Agent-indexers (patch):** ROMarr 1.32.0:s chattverktyg
+  `setup_audit`/`list_clients_and_indexers` räknade bara raderna i
+  `settings.indexers` (Prowlarr-anslutningen = 1) och såg inte Prowlarrs
+  proxade indexers. Därför sa AI:n att Prowlarr bara hade 1 indexer trots att
+  Prowlarr har 11. Deploymenten kör init-containern `patch-chat-agent` med
+  ConfigMap `romarr-chat-agent-patch` som patchar `chat_agent.py` så att den
+  listar och räknar Prowlarrs indexers. Ta bort patchen när felet är fixat
+  uppströms. Verifierat: 11 proxade indexers (8 torrent, 3 usenet).
+- **Usenet i Prowlarr:** de tre usenet-indexerna är NZBIndex, NzbNoob och
+  Usenet Crawler. NzbNoob och Usenet Crawler stoppas ofta av 429 (delvis från
+  andra *arr-appars sökningar) och NZBIndex saknar ROM-kategorier, så usenet
+  blir i praktiken oanvänt tills en fungerande ROM-kapabel usenet-indexer
+  läggs till (t.ex. NZBFinder-kontot i 1Password).
 - **Wanted `hogwarts`:** har `additional_titles: ["Hogwarts Legacy"]` så
   titelmatchningen fungerar. Enda Switch-releasen (`Hogwarts Legacy (SWITCH)`
   på World-torrent) har 0 seeders och avvisas därför tills seeders finns.
