@@ -1,9 +1,13 @@
 # Lagring för RomM.
 #
-# - romm-library: spelbiblioteket. ROM-filer kan laddas ner igen och scannas
-#   hårdast, så den ligger på longhorn-media (1 replika, hdd) som övriga
-#   mediebibliotek. Storleken går att utöka senare (Longhorn stödjer online-
-#   expansion; ändra storage i manifestet och låt Flux applicera).
+# - romm-library-v2: spelbiblioteket. ROM-filer kan laddas ner igen och
+#   scannas hårdast, så den ligger på longhorn-media (1 replika, hdd) som
+#   övriga mediebibliotek. Storleken går att utöka senare (Longhorn stödjer
+#   online-expansion; ändra storage i manifestet och låt Flux applicera).
+#   RWX så att både RomM och ROMarr (egen podd) monterar samma katalog:
+#   ROMarr skriver importerade filer och ber RomM scanna om. Heter -v2
+#   eftersom accessModes är immutable; gamla romm-library var tom (24K,
+#   ingen data) när den byttes 2026-12-28 och prunades av Flux.
 # - romm-assets: sparade saves/states och skärmbilder - användardata som inte
 #   går att återskapa, därför longhorn med 3 replikor.
 # - romm-resources: omslag och annat metadata-nedladdat (kan hämtas om).
@@ -12,13 +16,13 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: romm-library
+  name: romm-library-v2
   namespace: romm
   labels:
     app.kubernetes.io/name: romm
 spec:
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
   storageClassName: longhorn-media
   resources:
     requests:

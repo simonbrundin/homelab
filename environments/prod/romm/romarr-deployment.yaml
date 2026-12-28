@@ -1,0 +1,160 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romarr
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romarr
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: romarr
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: romarr
+    spec:
+      # Service `romarr` skulle annars injicera ROMARR_PORT=tcp://... från
+      # k8s - samma krock som ROMM_PORT i RomM: appen läser ROMARR_PORT som
+      # portnummer.
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      initContainers:
+        # Nya Longhorn-PVC:er är root-ägda och ROMarr kör som uid 1000.
+        # Bara /config chownas (biblioteket sköts av RomM:s init-container,
+        # /media är 0777 på NFS-volymen).
+        - name: fix-permissions
+          image: busybox:1.37
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              chown -R 1000:1000 /config
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      containers:
+        - name: romarr
+          # Pinnad version (v1.32.0, 2026-12-27). Tags = 1.32.0, latest,
+          # nightly.
+          image: ghcr.io/blizzhacker/romarr:1.32.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 6868
+          env:
+            - name: TZ
+              value: Europe/Stockholm
+            # Python/ROM Hub skriver cache och pip-installationer under HOME.
+            - name: HOME
+              value: /config
+            - name: ROMARR_DATA
+              value: /config/romarr.json
+            - name: ROM_HUB_HOME
+              value: /config/rom-hub
+            - name: ROMARR_PUBLIC_URL
+              value: "https://romarr.simonbrundin.com"
+            # Inloggning och API-nyckel. Satta i miljön så installationen är
+            # claimad redan från start (annars är POST /api/v1/setup öppen).
+            - name: ROMARR_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: romarr-secret
+                  key: ROMARR_PASSWORD
+            - name: ROMARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: romarr-secret
+                  key: ROMARR_API_KEY
+            # RomM som biblioteksbackend: ROMarr skriver filer i den delade
+            # RWX-volymen (/library/roms = /romm/library/roms i RomM) och
+            # ber RomM scanna om via API-token (scopes roms.read,
+            # platforms.read, collections.read, tasks.run).
+            - name: LIBRARY_KIND
+              value: romm
+            - name: LIBRARY_URL
+              value: "https://romm.simonbrundin.com"
+            - name: LIBRARY_PATH
+              value: /library/roms
+            - name: LIBRARY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: romarr-secret
+                  key: LIBRARY_API_KEY
+            # Indexerare och nedladdningsklienter ur befintliga *arr-stacken
+            # (seedas bara första starten; sedan är UI:t/state-filen facit).
+            - name: PROWLARR_URL
+              value: "http://prowlarr.arr-stack.svc.cluster.local:9696"
+            - name: PROWLARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: romarr-secret
+                  key: PROWLARR_API_KEY
+            - name: SABNZBD_URL
+              value: "http://sabnzbd.arr-stack.svc.cluster.local:8080"
+            - name: SABNZBD_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: romarr-secret
+                  key: SABNZBD_API_KEY
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          # /api/health är oautentiserad och svarar {"ok": true}.
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            # Volymens rot innehåller `roms/<plattform>/...` (samma struktur
+            # som RomM ser på /romm/library).
+            - name: library
+              mountPath: /library
+            # Samma sökvägar som SABnzbd/qBittorrent rapporterar
+            # (/media/downloads, /media/downloads/incomplete).
+            - name: media
+              mountPath: /media
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: romarr-config
+        - name: library
+          persistentVolumeClaim:
+            claimName: romm-library-v2
+        - name: media
+          persistentVolumeClaim:
+            claimName: romm-media

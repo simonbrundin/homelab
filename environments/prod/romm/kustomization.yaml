@@ -4,10 +4,16 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - pvc.yaml
+  - romarr-pvc.yaml
+  - romarr-nfs.yaml
   - secret.yaml
+  - romarr-secret.yaml
   - db-backup-secret.yaml
   - database.yaml
   - db-backup.yaml
   - deployment.yaml
+  - romarr-deployment.yaml
   - service.yaml
+  - romarr-service.yaml
   - http-route.yaml
+  - romarr-http-route.yaml

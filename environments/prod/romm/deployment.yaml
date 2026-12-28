@@ -154,7 +154,7 @@ spec:
       volumes:
         - name: library
           persistentVolumeClaim:
-            claimName: romm-library
+            claimName: romm-library-v2
         - name: resources
           persistentVolumeClaim:
             claimName: romm-resources

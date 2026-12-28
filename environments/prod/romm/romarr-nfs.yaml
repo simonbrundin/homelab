@@ -1,0 +1,50 @@
+# Nedladdningskatalogen för ROMarr = SAMMA Longhorn-volym som
+# arr-stack-media-v2 (SABnzbd/qBittorrent skriver till /media/downloads och
+# ROMarr måste se exakt samma sökväg, annars hittar importern inte filerna).
+# En PVC kan bara monteras i sin egen namespace, så den här statiska PV:n
+# binder samma NFS-export som Shelfmark gör i
+# calibre-web-automated/audiobooks-media.yaml.
+#
+# FÄLLOR (samma som där): `server` är share-managerns ClusterIP, inte DNS -
+# Talos-noderna saknar search-domäner. `path` är volymens UID, inte `/`, och
+# båda måste uppdateras om Longhorn skapar om share-managern:
+#   kubectl -n longhorn-system get svc pvc-a1d92106-1c2e-4d98-854d-177843524d77
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: arr-stack-media-romm-nfs
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - nfsvers=4.1
+    - soft
+    - timeo=150
+    - retrans=3
+    - noresvport
+  nfs:
+    server: 10.109.50.123
+    path: /pvc-a1d92106-1c2e-4d98-854d-177843524d77
+  claimRef:
+    namespace: romm
+    name: romm-media
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-media
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romarr
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: arr-stack-media-romm-nfs
+  resources:
+    requests:
+      storage: 100Gi

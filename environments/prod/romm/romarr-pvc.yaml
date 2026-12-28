@@ -1,0 +1,16 @@
+# ROMarr:s egna konfiguration: /config/romarr.json (inställningar, historik,
+# API-nyckel, lösenordshash) och /config/rom-hub (installerade plugins).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romarr-config
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romarr
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-single-replica
+  resources:
+    requests:
+      storage: 1Gi
