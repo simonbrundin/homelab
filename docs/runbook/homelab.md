@@ -52,7 +52,7 @@ homelab-rutterna har en Gateway-SecurityPolicy - apparna har egna inloggningar.
 - `immich-library` 100 Gi (`longhorn`), `immich-valkey` 1 Gi;
   `thingport-storage-v2` 20 Gi (`longhorn`).
 - RomM/ROMarr: `romm-library-v2` 50 Gi (`longhorn-media`, RWX - delas av
-  RomM och ROMarr), `romarr-config` 1 Gi, `romm-assets` 5 Gi (`longhorn`),
+  RomM och ROMarr), `romarr-config` 12 Gi, `romm-assets` 5 Gi (`longhorn`),
   `romm-resources` 5 Gi, `romm-config` 1 Gi och `romm-redis` 1 Gi
   (`longhorn-single-replica`). ROMarr monterar även `arr-stack-media-v2`
   som nedladdningskatalog över en statisk NFS-PV (`romm-media`, se

@@ -33,7 +33,7 @@ Probes går mot `/api/health` (oautentiserad, svarar `{"ok": true}`).
 
 | Volym | Plats | Klass | Innehåll |
 | --- | --- | --- | --- |
-| `romarr-config` (1 Gi) | `/config` | `longhorn-single-replica` | `romarr.json` (inställningar, historik, API-nyckel, lösenordshash) + `rom-hub/` (plugins) |
+| `romarr-config` (12 Gi) | `/config` | `longhorn-single-replica` | `romarr.json` (inställningar, historik, API-nyckel, lösenordshash) + `rom-hub/` (plugins) |
 | `romm-library-v2` (50 Gi, RWX) | `/library` (`LIBRARY_PATH=/library/roms`) | `longhorn-media` | Samma volym som RomM ser på `/romm/library`; ROMarr skriver i `roms/{plattform}/` |
 | `romm-media` | `/media` | statisk NFS-PV mot `arr-stack-media-v2` | Nedladdningar, samma sökvägar som SABnzbd/qBittorrent (`/media/downloads/...`) |
 

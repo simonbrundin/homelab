@@ -26,6 +26,9 @@ Två saker i deploymenten är nödvändiga och lätta att råka ta bort:
   `ROMM_PORT` (portnummer) och nginx startar inte.
 - `initContainers.fix-permissions` (busybox, `chown -R 1000:1000`) - RomMs
   tjänster kör som uid/gid 1000 och nya Longhorn-volymer är root-ägda.
+  Den skapar också `/romm/library/roms` före chown: entrypoint skapar annars
+  katalogen som root (0755) innan den droppar privilegier, och då kan ROMarr
+  (uid 1000) inte skriva i den delade volymen.
 
 Probes: RomM 5.5.2 har bara `/api/heartbeat` (inte `/api/heartbeat/live` som
 finns i nyare versioner - den ger 404 och podden blir aldrig Ready).

@@ -1,5 +1,7 @@
 # ROMarr:s egna konfiguration: /config/romarr.json (inställningar, historik,
 # API-nyckel, lösenordshash) och /config/rom-hub (installerade plugins).
+# 12 Gi så det är >10 GiB fritt (under det varnar ROMarr:s health-check om
+# lågt diskutrymme i data-mappen).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -13,4 +15,4 @@ spec:
   storageClassName: longhorn-single-replica
   resources:
     requests:
-      storage: 1Gi
+      storage: 12Gi

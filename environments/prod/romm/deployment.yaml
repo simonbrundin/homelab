@@ -31,7 +31,9 @@ spec:
       initContainers:
         # RomMs tjänster kör som uid/gid 1000. Nya Longhorn-volymer är
         # root-ägda, så chown dem innan appen startar (samma fälla som
-        # upstream dokumenterar för Kubernetes).
+        # upstream dokumenterar för Kubernetes). Skapa också roms/ först:
+        # RomMs entrypoint skapar katalogen som root innan den droppar
+        # privilegier, och då kan ROMarr (uid 1000) inte skriva i den.
         - name: fix-permissions
           image: busybox:1.37
           imagePullPolicy: IfNotPresent
@@ -39,6 +41,7 @@ spec:
             - sh
             - -c
             - |
+              mkdir -p /romm/library/roms
               chown -R 1000:1000 \
                 /romm/library /romm/resources \
                 /romm/assets /romm/config /redis-data
