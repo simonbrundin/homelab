@@ -1,0 +1,48 @@
+# Backup till objektlagring via Barman Cloud-pluginen.
+#
+# Samma R2-bucket (plan-backups) som immich/thingport men egen prefix och egen
+# SOPS-krypterad secret (romm-db-backup) i namespace romm. Retention 30 dagar.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: romm-db-backups
+  namespace: romm
+spec:
+  retentionPolicy: "30d"
+  configuration:
+    destinationPath: s3://plan-backups/romm-db
+    endpointURL: >-
+      https://eacb088cc62989f84cdcd8788a62d5ed.r2.cloudflarestorage.com
+    s3Credentials:
+      accessKeyId:
+        name: romm-db-backup
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: romm-db-backup
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+---
+# Daglig base backup. WAL arkiveras kontinuerligt av pluginen; den här är
+# startpunkten som point-in-time-recovery räknar från.
+#
+# CNPG:s cron har sekunder som första fält: "0 0 7 * * *" = 07:00:00.
+# Tiderna är spridda (immich 06:00, thingport 06:30) så att databaserna inte
+# läser disk och laddar upp samtidigt.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: romm-db-daily
+  namespace: romm
+spec:
+  cluster:
+    name: romm-db
+  # En backup direkt när resursen skapas, så att det finns en färsk startpunkt.
+  immediate: true
+  schedule: "0 0 7 * * *"
+  backupOwnerReference: self
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

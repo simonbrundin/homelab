@@ -1,0 +1,62 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: romm-db
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romm
+    app.kubernetes.io/component: database
+spec:
+  # RomM stödjer PostgreSQL (ROMM_DB_DRIVER=postgresql). Samma CNPG-upplägg
+  # som övriga appar i klustret i stället för en egen MariaDB-container.
+  instances: 3
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  # Poddplacering: instansen ska helst köra på en nod som har en Longhorn-disk
+  # med taggen "ssd". Se kommentaren i thingport/database.yaml.
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: storage/ssd
+                operator: In
+                values:
+                  - "true"
+  # Postgres 16, samma huvudversion som RomMs officiella Postgres-exempel.
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.16-standard-trixie
+  storage:
+    size: 2Gi
+    storageClass: cnpg
+  bootstrap:
+    initdb:
+      database: romm
+      owner: romm
+      encoding: UTF8
+      localeCType: C
+      localeCollate: C
+  postgresql:
+    parameters:
+      # WAL-en är det som tar plats, inte datan. Se
+      # docs/cnpg-storageclass-migration.md i infrastructure-repot.
+      max_wal_size: "256MB"
+      min_wal_size: "64MB"
+      wal_keep_size: "128MB"
+      # Utan tak växer WAL obegränsat om en standby ligger efter, eftersom
+      # dess replikeringsslot håller kvar WAL. Disken fylls och primary får
+      # PANIC. Med tak tappas slotten i stället och standbyn klonas om.
+      max_slot_wal_keep_size: "256MB"
+  # Backup till objektlagring via Barman Cloud-pluginen. Destination, nycklar
+  # och retention ligger i ObjectStore romm-db-backups.
+  backup:
+    target: prefer-standby
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: romm-db-backups

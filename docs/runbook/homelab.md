@@ -1,7 +1,7 @@
 # Runbook: homelab
 
 Self-hosted-homelab i `cluster1`: Jellyfin, *arr-stack, Immich, Calibre/Shelfmark,
-Stalwart, Thingport, Uptime Kuma med flera. Den här runbooken täcker
+Stalwart, Thingport, RomM, Uptime Kuma med flera. Den här runbooken täcker
 Flux-kustomizationen `homelab` (`environments/prod` i
 `github.com/simonbrundin/homelab`). Jellyfin har en egen Flux-kustomization och
 egen runbook - se [`jellyfin`](jellyfin.md).
@@ -28,6 +28,7 @@ homelab-rutterna har en Gateway-SecurityPolicy - apparna har egna inloggningar.
 | Dispatcharr | `dispatcharr` | <https://dispatcharr.simonbrundin.com> | HelmRelease |
 | Uptime Kuma | `uptime-kuma` | <https://uptime.simonbrundin.com> | HelmRelease; dashboardens larmvy läser dess API |
 | Thingport | `thingport` | <https://thingport.simonbrundin.com> | frontend/backend/flaresolverr + `thingport-db` |
+| RomM | `romm` | <https://romm.simonbrundin.com> | Deployment + `romm-db` (CNPG), Zitadel OIDC, se [`romm.md`](romm.md) |
 | *arr-stack | `arr-stack` | `qbittorrent`, `sabnzbd`, `prowlarr`, `sonarr`, `radarr`, `bazarr` på `*.simonbrundin.com` | Deployment per app + `nzbnoob-caps-shim` |
 | Audiobookshelf | `arr-stack` | <https://audiobooks.simonbrundin.com> | Deployment + config/metadata-PVC |
 | Jellyfin | `arr-stack` | <https://tv.simonbrundin.com> | Egen Flux-kustomization `jellyfin`, se [`jellyfin.md`](jellyfin.md) |
@@ -49,6 +50,9 @@ homelab-rutterna har en Gateway-SecurityPolicy - apparna har egna inloggningar.
 - Appkonfiguration ligger på `longhorn-single-replica` (1 Gi-PVC:er).
 - `immich-library` 100 Gi (`longhorn`), `immich-valkey` 1 Gi;
   `thingport-storage-v2` 20 Gi (`longhorn`).
+- RomM: `romm-library` 50 Gi (`longhorn-media`), `romm-assets` 5 Gi
+  (`longhorn`), `romm-resources` 5 Gi, `romm-config` 1 Gi och `romm-redis`
+  1 Gi (`longhorn-single-replica`).
 - Övriga volymer och disker: se `infrastructure/docs/lagring.md` och
   `infrastructure/docs/add-disk-to-longhorn.md`.
 
@@ -88,11 +92,13 @@ från Barman-kopian, peka om appen när den återställda databasen är verifier
 |---|---|---|---|---|
 | `immich-db` | `immich` | 3 | 10 Gi `cnpg` | `ObjectStore` `immich-db-backups` -> `s3://plan-backups/immich-db` (30 d), `ScheduledBackup` `immich-db-daily` 06:00 |
 | `thingport-db` | `thingport` | 3 | 5 Gi `cnpg` | `ObjectStore` `thingport-db-backups` -> `s3://plan-backups/thingport-db` (30 d), `ScheduledBackup` `thingport-db-daily` 06:30 |
+| `romm-db` | `romm` | 3 | 2 Gi `cnpg` | `ObjectStore` `romm-db-backups` -> `s3://plan-backups/romm-db` (30 d), `ScheduledBackup` `romm-db-daily` 07:00 |
 
-WAL arkiveras kontinuerligt; R2-nycklarna ligger i `immich-db-backup`
-respektive `thingport-db-backup`. Dessutom tar Longhorn daglig blockbackup av
-alla volymer till Backblaze B2 (`daily-backup` 03:00, 7 dagars retention,
-definierad i `infrastructure-flux/components/longhorn-system/resources/recurring-jobs.yaml`).
+WAL arkiveras kontinuerligt; R2-nycklarna ligger i `immich-db-backup`,
+`thingport-db-backup` respektive `romm-db-backup`. Dessutom tar Longhorn daglig
+blockbackup av alla volymer till Backblaze B2 (`daily-backup` 03:00, 7 dagars
+retention, definierad i
+`infrastructure-flux/components/longhorn-system/resources/recurring-jobs.yaml`).
 
 ```bash
 kubectl --context admin@cluster1 get clusters.postgresql.cnpg.io -A
@@ -110,8 +116,8 @@ Restore av Longhorn-volymer och CNPG point-in-time: se
 Hemligheter är SOPS+age-krypterade (`ENC[...]` i `*.yaml` och `*.enc.yaml`) och
 dekrypteras av Flux med `sops-age`; den privata nyckeln ligger i 1Password.
 Exempel: `immich/database-secret.yaml`, `immich/db-backup.enc.yaml`,
-`thingport/secret.yaml`, `thingport/db-backup.enc.yaml`,
-`stalwart/admin-secret.yaml`. Dekrypt:
+`thingport/secret.yaml`, `thingport/db-backup.enc.yaml`, `romm/secret.yaml`,
+`romm/db-backup-secret.yaml`, `stalwart/admin-secret.yaml`. Dekrypt:
 
 ```bash
 sops --decrypt environments/prod/<fil>.yaml

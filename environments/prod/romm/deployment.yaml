@@ -1,0 +1,195 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romm
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romm
+    app.kubernetes.io/instance: romm
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: romm
+      app.kubernetes.io/instance: romm
+  # RWO-volymer och en intern Valkey-instans - bara en pod i taget.
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: romm
+        app.kubernetes.io/instance: romm
+    spec:
+      # Kubernetes injicerar tjänste-URL:er som env-variabler (t.ex.
+      # ROMM_PORT=tcp://... från Service romm). RomM läser ROMM_PORT som
+      # portnummer och nginx vägrar starta med en URL där. Stäng av länkarna.
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+      initContainers:
+        # RomMs tjänster kör som uid/gid 1000. Nya Longhorn-volymer är
+        # root-ägda, så chown dem innan appen startar (samma fälla som
+        # upstream dokumenterar för Kubernetes).
+        - name: fix-permissions
+          image: busybox:1.37
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - chown -R 1000:1000 /romm/library /romm/resources \
+                /romm/assets /romm/config /redis-data
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: library
+              mountPath: /romm/library
+            - name: resources
+              mountPath: /romm/resources
+            - name: assets
+              mountPath: /romm/assets
+            - name: config
+              mountPath: /romm/config
+            - name: redis
+              mountPath: /redis-data
+      containers:
+        - name: romm
+          # 5.5.2 = senaste stabila release (2026-12-08). Multiarch (arm64).
+          image: rommapp/romm:5.5.2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: TZ
+              value: Europe/Stockholm
+            - name: ROMM_BASE_URL
+              value: "https://romm.simonbrundin.com"
+            - name: ROMM_SESSION_SECURE_COOKIE
+              value: "true"
+            # Postgres i stället för den inbyggda MariaDB-referensen.
+            - name: ROMM_DB_DRIVER
+              value: postgresql
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: romm-db-app
+                  key: host
+            - name: DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: romm-db-app
+                  key: port
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: romm-db-app
+                  key: dbname
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: romm-db-app
+                  key: user
+            - name: DB_PASSWD
+              valueFrom:
+                secretKeyRef:
+                  name: romm-db-app
+                  key: password
+            - name: ROMM_AUTH_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: romm-secret
+                  key: ROMM_AUTH_SECRET_KEY
+            # Zitadel OIDC (eget projekt "romm" med projektroller).
+            # Rollerna i Zitadel-projektet: admin -> RomM Admin, viewer -> User.
+            - name: OIDC_ENABLED
+              value: "true"
+            - name: OIDC_PROVIDER
+              value: zitadel
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: romm-secret
+                  key: OIDC_CLIENT_ID
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: romm-secret
+                  key: OIDC_CLIENT_SECRET
+            - name: OIDC_REDIRECT_URI
+              value: "https://romm.simonbrundin.com/api/oauth/openid"
+            - name: OIDC_SERVER_APPLICATION_URL
+              value: "https://auth.simonbrundin.com"
+            # Zitadels scope/claim för projektroller. RomM skickar värdet både
+            # som scope och läser det som claim; Zitadel levererar då en map med
+            # rollnycklar (admin/viewer).
+            - name: OIDC_CLAIM_ROLES
+              value: "urn:zitadel:iam:org:project:roles"
+            - name: OIDC_ROLE_ADMIN
+              value: "admin"
+            - name: OIDC_ROLE_VIEWER
+              value: "viewer"
+            # Gratis metadata-källor utan API-nyckel. Hasheous proxar IGDB-data
+            # (titel, beskrivning, omslag); Playmatch är hash-baserad
+            # community-matchning. Nyckelbundna providers (ScreenScraper, IGDB,
+            # SteamGridDB och RetroAchievements) kan läggas till senare i
+            # romm-secret.
+            - name: HASHEOUS_API_ENABLED
+              value: "true"
+            - name: PLAYMATCH_API_ENABLED
+              value: "true"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+          # Första starten kör databasmigreringar - låt den ta upp till 10 min
+          # innan liveness börjar döda podden. /api/heartbeat/live rör inte DB;
+          # readiness använder /api/heartbeat som gör det.
+          startupProbe:
+            httpGet:
+              path: /api/heartbeat/live
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /api/heartbeat/live
+              port: http
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/heartbeat
+              port: http
+            periodSeconds: 10
+          volumeMounts:
+            - name: library
+              mountPath: /romm/library
+            - name: resources
+              mountPath: /romm/resources
+            - name: assets
+              mountPath: /romm/assets
+            - name: config
+              mountPath: /romm/config
+            - name: redis
+              mountPath: /redis-data
+      volumes:
+        - name: library
+          persistentVolumeClaim:
+            claimName: romm-library
+        - name: resources
+          persistentVolumeClaim:
+            claimName: romm-resources
+        - name: assets
+          persistentVolumeClaim:
+            claimName: romm-assets
+        - name: config
+          persistentVolumeClaim:
+            claimName: romm-config
+        - name: redis
+          persistentVolumeClaim:
+            claimName: romm-redis

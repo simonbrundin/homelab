@@ -1,0 +1,85 @@
+# Lagring för RomM.
+#
+# - romm-library: spelbiblioteket. ROM-filer kan laddas ner igen och scannas
+#   hårdast, så den ligger på longhorn-media (1 replika, hdd) som övriga
+#   mediebibliotek. Storleken går att utöka senare (Longhorn stödjer online-
+#   expansion; ändra storage i manifestet och låt Flux applicera).
+# - romm-assets: sparade saves/states och skärmbilder - användardata som inte
+#   går att återskapa, därför longhorn med 3 replikor.
+# - romm-resources: omslag och annat metadata-nedladdat (kan hämtas om).
+# - romm-config: config.yml.
+# - romm-redis: intern Valkey-cache för bakgrundsuppgifter.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-library
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-media
+  resources:
+    requests:
+      storage: 50Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-assets
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-resources
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-single-replica
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-config
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-single-replica
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-redis
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-single-replica
+  resources:
+    requests:
+      storage: 1Gi
