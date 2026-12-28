@@ -37,13 +37,15 @@ spec:
             - sh
             - -c
             - |
-              chown -R 1000:1000 /config
+              chown -R 1000:1000 /config /dats
           securityContext:
             runAsUser: 0
             allowPrivilegeEscalation: false
           volumeMounts:
             - name: config
               mountPath: /config
+            - name: dats
+              mountPath: /dats
       containers:
         - name: romarr
           # Pinnad version (v1.32.0, 2026-12-27). Tags = 1.32.0, latest,
@@ -68,6 +70,8 @@ spec:
               value: /config/romarr.json
             - name: ROM_HUB_HOME
               value: /config/rom-hub
+            - name: DAT_PATH
+              value: /dats
             - name: ROMARR_PUBLIC_URL
               value: "https://romarr.simonbrundin.com"
             # Inloggning och API-nyckel. Satta i miljön så installationen är
@@ -113,6 +117,13 @@ spec:
                 secretKeyRef:
                   name: romarr-secret
                   key: SABNZBD_API_KEY
+            - name: QBITTORRENT_URL
+              value: "http://qbittorrent.arr-stack.svc.cluster.local:8080"
+            - name: QBITTORRENT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: romarr-secret
+                  key: QBITTORRENT_API_KEY
             # Chat Agent (AI) via klustrets agentgateway (OpenAI-kompatibelt,
             # /v1). Intern service i agentgateway-system - den publika hosten
             # är OIDC-skyddad (302 till Zitadel). Anpassade bas-URL:er måste
@@ -146,6 +157,8 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
+            - name: dats
+              mountPath: /dats
             # Volymens rot innehåller `roms/<plattform>/...` (samma struktur
             # som RomM ser på /romm/library).
             - name: library
@@ -158,6 +171,9 @@ spec:
         - name: config
           persistentVolumeClaim:
             claimName: romarr-config
+        - name: dats
+          persistentVolumeClaim:
+            claimName: romarr-dats
         - name: library
           persistentVolumeClaim:
             claimName: romm-library-v2

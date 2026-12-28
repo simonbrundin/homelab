@@ -16,3 +16,20 @@ spec:
   resources:
     requests:
       storage: 12Gi
+---
+# DAT-filer (No-Intro/Redump) för DAT-verifiering och 1G1R. Bara ROMarr
+# läser den (DAT_PATH=/dats); den räknas inte av health-kollens diskprobe.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romarr-dats
+  namespace: romm
+  labels:
+    app.kubernetes.io/name: romarr
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-single-replica
+  resources:
+    requests:
+      storage: 2Gi

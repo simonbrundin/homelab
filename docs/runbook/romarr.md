@@ -34,6 +34,7 @@ Probes går mot `/api/health` (oautentiserad, svarar `{"ok": true}`).
 | Volym | Plats | Klass | Innehåll |
 | --- | --- | --- | --- |
 | `romarr-config` (12 Gi) | `/config` | `longhorn-single-replica` | `romarr.json` (inställningar, historik, API-nyckel, lösenordshash) + `rom-hub/` (plugins) |
+| `romarr-dats` (2 Gi) | `/dats` (`DAT_PATH=/dats`) | `longhorn-single-replica` | No-Intro- och Redump-DAT-filer för verifiering/1G1R (337 `.dat`, ~419 MB) |
 | `romm-library-v2` (50 Gi, RWX) | `/library` (`LIBRARY_PATH=/library/roms`) | `longhorn-media` | Samma volym som RomM ser på `/romm/library`; ROMarr skriver i `roms/{plattform}/` |
 | `romm-media` | `/media` | statisk NFS-PV mot `arr-stack-media-v2` | Nedladdningar, samma sökvägar som SABnzbd/qBittorrent (`/media/downloads/...`) |
 
@@ -71,7 +72,7 @@ inställningarna i UI:t (Settings) facit - ändra där, inte i deploymenten.
 | RomM (bibliotek) | `LIBRARY_KIND=romm`, `LIBRARY_URL=https://romm.simonbrundin.com`, `LIBRARY_PATH=/library/roms`, `LIBRARY_API_KEY` | ROMarr skriver filerna i delade volymen och ber RomM scanna via `POST /api/tasks/scan` (RomM 5.4+) |
 | Prowlarr | `PROWLARR_URL=http://prowlarr.arr-stack.svc.cluster.local:9696`, `PROWLARR_API_KEY` | Sökkälla: indexerarna som redan är konfigurerade i arr-stacken |
 | SABnzbd | `SABNZBD_URL=http://sabnzbd.arr-stack.svc.cluster.local:8080`, `SABNZBD_API_KEY`, kategori `romarr` | Nedladdning hamnar i `/media/downloads/romarr/...` |
-| qBittorrent | ej seedad (UI) | Settings → Download Clients: URL `http://qbittorrent.arr-stack.svc.cluster.local:8080`, inloggning från 1Password-posten `qBitTorrent`. Sparar i `/media/downloads` |
+| qBittorrent | `QBITTORRENT_URL=http://qbittorrent.arr-stack.svc.cluster.local:8080`, `QBITTORRENT_API_KEY` (qBittorrent 5.2+ WebUI-nyckel, `qbt_...`) | API-nyckeln satt i `[WebUI] APIKey` i qBittorrents `qBittorrent.conf` (qBittorrent-processen omstartad, lösenordet orört) och i `romarr-secret`; rotera i qBittorrents WebUI (Tools → Options → WebUI) och uppdatera secreten/ROMarr |
 | Chat Agent (AI) | `ROMARR_CHAT_OPENAI_URLS=http://agentgateway-proxy.agentgateway-system:80/v1` | Provider `openai` (OpenAI-kompatibel), bas-URL interna agentgateway-servicen (publika hosten är OIDC-skyddad), modell `deepseek/deepseek-v4.1-flash`, API-nyckel tom - leverantörsnyckeln ligger i agentgateway. Anpassade bas-URL:er måste stå i `ROMARR_CHAT_OPENAI_URLS` för att kunna sparas. Konfig i UI:t (Hub → Chat Agent) eller `POST /api/v1/chat/config`; `max_steps=16`, `max_tokens=8192`, `token_budget=200000` (höjt från default 8/1024/16000 så reasoning + verktygssteg inte slår i taket) |
 
 RomM-token: en riktig `client_tokens`-rad för användaren `simonbrundin` med
@@ -82,11 +83,17 @@ admin-lösenordet inte fanns tillgängligt i miljön. Token syns och kan
 återkallas i RomMs UI/API; admin-lösenordet ändrades inte.
 
 ROM Hub-plugins (Archive.org, Homebrew Hub, ScummVM freeware, libretro
-content, Universal-DB m.fl. installeras av ROMarr själv vid första start) ligger
+content, Universal-DB m.fl. installerades via starter-pack) ligger
 i `/config/rom-hub`. Archive.org kräver inloggning för många filer: Hub →
-Plugins → Archive.org. DAT-filer (No-Intro/Redump) är inte monterade än; lägg
-en katalog med bara DAT-filer på en volym och sätt `DAT_PATH` (eller DAT
-directory under Settings → Media Management).
+Plugins → Archive.org (inte konfigurerat än - användarens konto behövs).
+
+DAT-filer: `romarr-dats` (2 Gi) monterad på `/dats` med `DAT_PATH=/dats`.
+Innehåll: **No-Intro Love Pack (DAT) 2026-12-28** (260 `.dat` under
+`No-Intro/`) och **Redump.org Datfiles (2026-06-17)** från archive.org-posten
+`RedumpDatfiles` (77 `.dat` under `Redump/`) - `redump.org` svarade inte från
+klustret/hosten, så archive.org-spegeln användes. Uppdatera DAT-filerna med
+samma procedur (No-Intro DAT-o-MATIC kräver att man accepterar deras
+villkor i webbläsaren/POST; daily-paketet = dagens Love Pack).
 
 ## Deploy
 
