@@ -10,6 +10,7 @@ resources:
   - romarr-secret.yaml
   - streaming-auth-secret.yaml
   - romarr-chat-agent-patch.yaml
+  - streaming-broker-patch.yaml
   - db-backup-secret.yaml
   - database.yaml
   - db-backup.yaml

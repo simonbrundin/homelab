@@ -48,6 +48,26 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
+        - name: patch-broker-platforms
+          image: ghcr.io/romm-streaming/romm-webstation:v0.18.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              B=/lsiopy/lib/python3.14/site-packages
+              cd "$B/webstation_broker/emulators"
+              cp retroarch_platforms.json /patch/retroarch_platforms.json
+              python3 /script/patch_retroarch_platforms.py
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: broker-script
+              mountPath: /script
+            - name: broker-patch
+              mountPath: /patch
       containers:
         - name: webstation
           image: ghcr.io/romm-streaming/romm-webstation:v0.18.0
@@ -109,7 +129,18 @@ spec:
               readOnly: true
             - name: shm
               mountPath: /dev/shm
+            - name: broker-patch
+              mountPath: "/lsiopy/lib/python3.14/site-packages/\
+                webstation_broker/emulators/\
+                retroarch_platforms.json"
+              subPath: retroarch_platforms.json
+              readOnly: true
       volumes:
+        - name: broker-script
+          configMap:
+            name: romm-streaming-broker-patch
+        - name: broker-patch
+          emptyDir: {}
         - name: config
           persistentVolumeClaim:
             claimName: romm-streaming-config

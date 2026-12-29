@@ -1,0 +1,33 @@
+# Webstation-brokerns RetroArch-plattformstabell (v0.18.0) saknar ps2.
+# Lägger till ps2 -> Play! (libretro play-core) så PS2 kan strömmas utan
+# Sony-BIOS (Play! använder HLE-BIOS). PCSX2 finns kvar i image:n och kan
+# användas om BIOS senare läggs in, men RomMs config pekar just nu på play.
+# Skriptet är idempotent; ta bort patchen när upstream mappar ps2 själva.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: romm-streaming-broker-patch
+  namespace: romm
+data:
+  patch_retroarch_platforms.py: |
+    import json
+    from pathlib import Path
+
+    path = Path("/patch/retroarch_platforms.json")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if "ps2" in data:
+        print("ps2 already present")
+    else:
+        data["ps2"] = {
+            "core": "play",
+            "library_name": "Play!",
+            "save_ram": False,
+            "untested": True,
+            "extensions": [
+                ".chd", ".iso", ".cso", ".cue", ".isz", ".elf"
+            ],
+        }
+        path.write_text(
+            json.dumps(data, indent=2) + "\n", encoding="utf-8"
+        )
+        print("added ps2 -> play")
