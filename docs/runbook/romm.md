@@ -92,7 +92,10 @@ RomMs EmulatorJS-integration i 5.5.2 har ingen PS2-core
 (`IGDB`/`ps2` saknas i `EJS_CORES`). PS2 spelas därför via **Emulator
 Streaming**: deploymenten `romm-streaming` kör
 `ghcr.io/romm-streaming/romm-webstation:v0.18.0` (webstation + Selkies +
-romm-broker) med PCSX2 på worker-9 (amd64) och strömmar skärmen till webbläsaren.
+romm-broker) på worker-9 (amd64) och strömmar skärmen till webbläsaren.
+PS2 körs med RetroArchs **Play!-core** (`core: play`), som använder inbyggd
+HLE-BIOS och därför inte kräver någon Sony-BIOS-fil. PCSX2 finns kvar i
+image:n som alternativ om en BIOS-dump senare läggs in.
 
 | | |
 | --- | --- |
@@ -104,9 +107,10 @@ romm-broker) med PCSX2 på worker-9 (amd64) och strömmar skärmen till webbläs
 Viktiga saker:
 
 - **Ingen GPU på worker-9:** Talos saknar i915 (endast simple-framebuffer),
-så `AUTO_GPU=false` och programvarurendering används. PCSX2 kan bli långsamt
-eller behöva software-renderer; kontrollera i containerloggen (`GPU: none
-here`, `Renderer: software`).
+så `AUTO_GPU=false` och programvarurendering används. Kontrollera i
+containerloggen (`GPU: none here`, `Renderer: software`). Play! är dessutom
+en experimentell/untested core med lägre kompatibilitet än PCSX2, så vissa
+spel kan gå långsamt eller inte boota alls.
 - **Bara en session åt gången** (en katalog `/config` och en display).
 - **BasicAuth på `/streaming`:** `streaming-route.yaml` + SecurityPolicy
 `romm-streaming-basic-auth` skyddar webstation-desktopens root-terminal.
@@ -127,23 +131,31 @@ streaming:
       label: Webstation
       platforms:
         ps2:
-          emulator: pcsx2
-          label: PCSX2
+          emulator: retroarch
+          core: play
+          label: Play! (PS2)
 ```
 
   `broker_secret` utelämnas medvetet: RomM använder env
   `STREAMING_BROKER_SECRET` (i `romm-secret`) som matchar webstations
   `BROKER_SECRET`.
-- **BIOS krävs for PCSX2:** lägg en laglig PS2-BIOS-dump i
-`/romm/library/bios/ps2/` (eller ladda upp via RomMs firmwarehantering under
-PS2-plattformen). `FIRMWARE_FALLBACK_DIRS=library/bios/{platform}` gör att
-brokern kopierar BIOS till PCSX2 före launch. Utan BIOS startar inte PCSX2.
-- **Första gången:** öppna en desktop-session via RomM (Administration →
-Streaming → Open desktop), starta PCSX2 och slutför setup-wizarden (BIOS,
-SDL-kontroller, renderer) en gång. Sedan startar PS2-spel med Play-knappen.
-- Verifierat: `GET /streaming/api/health` svarar `200 {"status":"ok"}` med
-BasicAuth (401 utan), och RomMs `/api/streaming/config` visar `ps2` →
-`emulator: pcsx2`, `host: /streaming`.
+- **Broker-patch för Play!:** webstation-brokern v0.18.0 har ingen `ps2`-rad
+  i `retroarch_platforms.json`. Deploymentens init-container
+  `patch-broker-platforms` + ConfigMap `romm-streaming-broker-patch` lägger
+  till `ps2 -> play` (`.chd .iso .cso .cue .isz .elf`). Skriptet är idempotent;
+  ta bort patchen när upstream mappar PS2 själv. Play!-core:n laddas ner av
+  brokern till `/config/.config/retroarch/cores/play_libretro.so`.
+- **PCSX2/BIOS (frivilligt):** PCSX2 kräver en laglig PS2-BIOS-dump i
+  `/romm/library/bios/ps2/`; `FIRMWARE_FALLBACK_DIRS=library/bios/{platform}`
+  kopierar den till PCSX2 före launch. Byts config till `emulator: pcsx2`
+  krävs alltså BIOS och en desktop-session för PCSX2:s setup-wizard.
+  Play!-flödet behöver varken BIOS eller wizard.
+- **Verifierat:** `GET /streaming/api/health` svarar `200 {"status":"ok"}` med
+  BasicAuth (401 utan); `/api/streaming/config` visar `ps2` →
+  `emulator: retroarch`, `core: play`, `label: Play! (PS2)`; en direkt
+  broker-activate med `emulator: retroarch`, `rom.core: play` på Harry Potter
+  CHD gav `status: playing`, `emulator_alive: true` och laddade ner play-core
+  utan BIOS.
 - **Bildstorlek:** webstation-imagen är flera GB; första pullen på worker-9
 tar några minuter.
 
